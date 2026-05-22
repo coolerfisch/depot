@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yuh Depotaufteilungs-Rechner | Faire Depotaufteilung</title>
+  <meta name="description" content="Berechne die exakte, rechnerisch und moralisch faire Aufteilung eines Yuh-Depots (Wertpapiere & Cash) zur fairen Depotaufteilung mit latentem Steuerabzug.">
+  
+  <!-- SEO & Social Meta -->
+  <meta property="og:title" content="Yuh Depotaufteilungs-Rechner">
+  <meta property="og:description" content="Exakte, faire Aufteilung eines Yuh-Aktiendepots. Berechnet latente Steuern und Gebühren in Echtzeit.">
+  <meta property="og:type" content="website">
+
+  <!-- CSS Stylesheet -->
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+/* MODERN CSS DESIGN SYSTEM (YUH BRANDING, GLASSMORPHISM & SENIOR READABILITY) */
+:root {
+  /* Color Tokens */
+  --bg-dark: #09090b;
+  --bg-panel: rgba(18, 18, 24, 0.75);
+  --bg-card: rgba(30, 30, 40, 0.5);
+  
+  --accent: #FFDE00; /* Yuh Gelb */
+  --accent-rgb: 255, 222, 0;
+  --accent-hover: #e5c700;
+  
+  --text-main: #f4f4f7;
+  --text-muted: #a1a1b5;
+  --text-dark: #121214;
+  
+  --success: #10b981; /* Soft Green for Gains */
+  --success-rgb: 16, 185, 129;
+  --danger: #ef4444;  /* Soft Red for Fees */
+  --danger-rgb: 239, 68, 68;
+  --warning: #f97316; /* Orange for Taxes */
+  --warning-rgb: 249, 115, 22;
+  --info: #3b82f6;    /* Blue for Shares */
+  --info-rgb: 59, 130, 246;
+
+  /* Borders & Shadows */
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --border-focus: rgba(255, 222, 0, 0.5);
+  --shadow-glow: 0 10px 35px 0 rgba(0, 0, 0, 0.45);
+  --shadow-neon: 0 0 20px rgba(255, 222, 0, 0.2);
+  
+  /* Layout */
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 8px;
+  --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Global Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 17px; /* Leicht erhöht für Senioren */
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  line-height: 1.6; /* Erhöht für bessere Lesbarkeit */
+  overflow-x: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Dynamic Background Glow Elements */
+body::before {
+  content: "";
+  position: fixed;
+  top: -10%;
+  right: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(255, 222, 0, 0.07) 0%, transparent 70%);
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(80px);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  bottom: -10%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(80px);
+}
+
+/* Typography */
+h1, h2, h3, h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 12px; /* Breiter für bessere Bedienung */
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  border: 3px solid var(--bg-dark);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 222, 0, 0.5);
+}
+
+/* Layout Container */
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  width: 100%;
+  flex-grow: 1;
+}
+
+/* Premium Header */
+header {
+  text-align: center;
+  margin-bottom: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.logo-yuh {
+  background: var(--accent);
+  color: var(--text-dark);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 900;
+  padding: 0.4rem 1.2rem;
+  border-radius: 12px;
+  font-size: 1.75rem;
+  letter-spacing: 0.05em;
+  transform: rotate(-2deg);
+  box-shadow: var(--shadow-neon);
+  display: inline-block;
+}
+
+.logo-sub {
+  font-size: 1.4rem;
+  color: var(--text-main);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+header h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #ffffff 30%, #e2e2ec 70%, rgba(255,222,0,0.8) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+header p {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  max-width: 750px;
+}
+
+/* Main Grid Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.main-grid.wizard-layout {
+  grid-template-columns: 1fr;
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+.main-grid.wizard-layout #results-panel {
+  display: none;
+}
+
+.main-grid.wizard-layout #inputs-panel {
+  display: block;
+}
+
+.main-grid.wizard-layout.show-results #results-panel {
+  display: block;
+  animation: fadeIn 0.4s ease-out;
+}
+
+.main-grid.wizard-layout.show-results #inputs-panel {
+  display: none;
+}
+
+.main-grid.wizard-layout.show-results #btn-adjust-values {
+  display: flex !important;
+}
+
+
+@media (max-width: 968px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Glassmorphism Panel Styles */
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-glow);
+  transition: var(--transition);
+}
+
+.glass-panel:hover {
+  border-color: rgba(255, 222, 0, 0.2);
+}
+
+.panel-title {
+  font-size: 1.6rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border-glass);
+  padding-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.panel-title svg {
+  color: var(--accent);
+}
+
+/* Form Styles & Focus with :has() */
+.form-group {
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  position: relative;
+  transition: var(--transition);
+}
+
+/* Styling parent container when child input is focused using :has() */
+.form-group:has(input:focus, select:focus) label {
+  color: var(--accent);
+}
+
+label {
+  font-size: 1rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 1.25rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+input[type="number"], select {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 1.2rem 1.25rem 1.2rem 2.75rem;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 1.2rem;
+  font-weight: 500;
+  outline: none;
+  transition: var(--transition);
+  appearance: none;
+}
+
+select {
+  padding-right: 2.75rem;
+  cursor: pointer;
+}
+
+.select-arrow {
+  position: absolute;
+  right: 1.25rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+input[type="number"]:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-glow), var(--shadow-neon);
+  background: rgba(30, 30, 40, 0.75);
+}
+
+/* Specialized sliders for quick tweaking */
+.range-slider-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px; /* Dicker für Rentner-Bedienung */
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px; /* Größer für bessere Haptik */
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(255, 222, 0, 0.6);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Segmented Control for Country Selection */
+.country-selector {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  background: var(--bg-card);
+  padding: 0.35rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-glass);
+}
+
+.country-btn {
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--radius-md) - 4px);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.75rem 0.5rem;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+
+.country-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.country-btn.active {
+  background: var(--accent);
+  color: var(--text-dark);
+  box-shadow: 0 4px 12px rgba(255, 222, 0, 0.2);
+}
+
+/* Custom Checkboxes / Switches */
+.switch-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+}
+
+.switch-label-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-right: 1rem;
+}
+
+.switch-sublabel {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: none;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 56px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider-switch {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.15);
+  transition: .4s;
+  border-radius: 34px;
+}
+
+.slider-switch:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: .4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider-switch {
+  background-color: var(--success);
+}
+
+input:checked + .slider-switch:before {
+  transform: translateX(24px);
+}
+
+/* Collapsible Advanced Section */
+.collapsible-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  width: 100%;
+  font-family: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.75rem 0;
+  transition: var(--transition);
+}
+
+.collapsible-trigger:hover {
+  color: var(--accent);
+}
+
+.collapsible-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease-out;
+}
+
+.collapsible-content.open {
+  max-height: 800px; /* Erhöht wegen der erklärenden Texte */
+}
+
+.collapsible-inner {
+  padding-top: 1rem;
+}
+
+/* RESULTS & VISUALIZATION SIDE */
+
+/* Big Result Card */
+.result-card {
+  background: linear-gradient(135deg, rgba(30, 30, 42, 0.85) 0%, rgba(18, 18, 24, 0.95) 100%);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-glow), var(--shadow-neon);
+  border-radius: var(--radius-lg);
+  padding: 2.75rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.result-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px; /* Etwas dicker */
+  background: linear-gradient(90deg, var(--accent), #ffea60, var(--accent));
+}
+
+.result-header {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+}
+
+.result-amount {
+  font-size: 3.75rem;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif;
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+  text-shadow: 0 0 25px rgba(255, 222, 0, 0.25);
+}
+
+.currency-label {
+  font-size: 1.6rem;
+  font-weight: 400;
+  margin-left: 0.25rem;
+  color: var(--text-main);
+}
+
+.result-subtitle {
+  font-size: 1.1rem;
+  color: var(--success);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Charts & Breakdown styling */
+.chart-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 1.5rem 0;
+  height: 180px;
+}
+
+.donut-chart {
+  transform: rotate(-90deg);
+}
+
+.donut-segment {
+  transition: stroke-dasharray 0.5s ease-in-out;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.35rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.breakdown-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.breakdown-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+
+.indicator-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.dot-nominal { background-color: var(--info); }
+.dot-fee { background-color: var(--danger); }
+.dot-tax { background-color: var(--warning); }
+.dot-final { background-color: var(--accent); }
+
+.breakdown-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.value-negative {
+  color: var(--danger);
+}
+
+.value-positive {
+  color: var(--success);
+}
+
+.value-final {
+  color: var(--accent);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+/* Primary buttons & prints */
+.btn-group {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.25rem 1.75rem;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--text-dark);
+  border: none;
+  box-shadow: 0 5px 25px rgba(255, 222, 0, 0.25);
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 7px 30px rgba(255, 222, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--border-glass);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--text-muted);
+  transform: translateY(-2px);
+}
+
+/* Explanation / Info Boxes */
+.info-box {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  margin-top: 2rem;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.info-box svg {
+  color: var(--info);
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.info-box-text {
+  font-size: 0.95rem;
+  color: #d1d1e0;
+  line-height: 1.55;
+}
+
+.info-box-text strong {
+  color: var(--text-main);
+}
+
+/* Footer Section */
+footer.app-footer {
+  text-align: center;
+  padding: 4rem 1.5rem 2rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--border-glass);
+  margin-top: 4rem;
+}
+
+footer.app-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+footer.app-footer a:hover {
+  text-decoration: underline;
+}
+
+/* PRINT / REPORT GENERATOR (HIDDEN BY DEFAULT) */
+#report-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(12px);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+#report-modal.open {
+  display: flex;
+}
+
+.report-dialog {
+  background: #ffffff;
+  color: #121214;
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh;
+  border-radius: var(--radius-lg);
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+}
+
+.report-controls {
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-glass);
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  color: var(--text-main);
+}
+
+.report-controls h3 {
+  color: var(--text-main);
+}
+
+.report-body {
+  padding: 3.5rem;
+  font-family: 'Outfit', sans-serif;
+  line-height: 1.65;
+}
+
+/* Report Typography & Printing Styles */
+.report-document {
+  color: #121214;
+}
+
+.report-header {
+  border-bottom: 2.5px solid #121214;
+  padding-bottom: 1.75rem;
+  margin-bottom: 2.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.report-title h2 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #121214;
+  margin-bottom: 0.25rem;
+}
+
+.report-title p {
+  color: #555;
+  font-size: 1rem;
+}
+
+.report-logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 900;
+  background: #121214;
+  color: #ffffff;
+  padding: 0.4rem 1.2rem;
+  border-radius: 8px;
+  font-size: 1.35rem;
+}
+
+.report-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+  background: #f4f4f7;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid #dcdce2;
+}
+
+.report-meta-item strong {
+  display: block;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #555;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.report-meta-item span {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #121214;
+}
+
+.report-section-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 2.25rem 0 1rem;
+  border-bottom: 1.5px solid #121214;
+  padding-bottom: 0.4rem;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.75rem 0;
+}
+
+.report-table th, .report-table td {
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  border-bottom: 1px solid #dcdce2;
+}
+
+.report-table th {
+  font-weight: 700;
+  color: #444;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  background: #f4f4f7;
+}
+
+.report-table td {
+  font-size: 1.05rem;
+}
+
+.report-table tr.total-row td {
+  font-weight: 800;
+  font-size: 1.25rem;
+  border-top: 2.5px solid #121214;
+  border-bottom: 2.5px solid #121214;
+  background: #f4f4f7;
+}
+
+.report-math-box {
+  background: #f4f4f7;
+  border-left: 5px solid #121214;
+  padding: 1.5rem;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  font-family: 'Space Grotesk', monospace;
+  font-size: 1rem;
+  margin: 1.75rem 0;
+}
+
+.signatures-section {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3.5rem;
+  margin-top: 4.5rem;
+  padding-top: 2rem;
+}
+
+.signature-block {
+  text-align: center;
+}
+
+.signature-line {
+  border-top: 1.5px solid #121214;
+  margin-top: 4rem;
+  padding-top: 0.6rem;
+  font-size: 0.95rem;
+  color: #444;
+}
+
+.mode-selector {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 4px;
+  border-radius: 30px;
+  border: 1px solid var(--border-glass);
+  margin-bottom: 2rem;
+  width: 100%;
+}
+
+.mode-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 26px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+}
+
+.mode-btn:hover {
+  color: #ffffff;
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: var(--text-dark);
+  box-shadow: var(--shadow-neon);
+}
+
+.wizard-step {
+  display: none;
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wizard-mode .wizard-step.active {
+  display: block;
+}
+
+.expert-mode .wizard-step {
+  display: block;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.expert-mode .wizard-step:last-child {
+  margin-bottom: 0;
+}
+
+#btn-adjust-values {
+  transition: var(--transition);
+}
+
+#btn-adjust-values:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+
+.wizard-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  gap: 1rem;
+}
+
+.expert-mode .wizard-navigation {
+  display: none !important;
+}
+
+.wizard-progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.progress-dot {
+  flex: 1;
+  text-align: center;
+  position: relative;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.progress-dot::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  margin: 0 auto 0.5rem;
+  border: 2px solid transparent;
+  transition: var(--transition);
+}
+
+.progress-dot.active {
+  color: var(--accent);
+}
+
+.progress-dot.active::before {
+  background: var(--accent);
+  box-shadow: var(--shadow-neon);
+}
+
+.progress-dot.completed {
+  color: var(--success);
+}
+
+.progress-dot.completed::before {
+  background: var(--success);
+}
+
+.expert-mode .wizard-progress {
+  display: none !important;
+}
+
+/* CSS variables adaptation for print mode */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #121214 !important;
+  }
+  
+  .app-container, header, .main-grid, footer {
+    display: none !important;
+  }
+  
+  #report-modal {
+    position: relative !important;
+    display: block !important;
+    background: #ffffff !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    z-index: auto !important;
+    backdrop-filter: none !important;
+  }
+  
+  .report-dialog {
+    max-height: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    display: block !important;
+  }
+  
+  .report-controls {
+    display: none !important;
+  }
+  
+  .report-body {
+    padding: 0 !important;
+  }
+}
+
+/* Choice Cards styles */
+.choice-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.choice-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 222, 0, 0.4) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.choice-card.selected {
+  border-color: var(--accent) !important;
+  background: rgba(255, 222, 0, 0.06) !important;
+  box-shadow: 0 0 15px rgba(255, 222, 0, 0.15);
+}
+
+</style>
+  
+  <style>
+    /* Spezielle Ergänzungen für Rentner-Tauglichkeit & Mehrwährungsmodul */
+    .step-number {
+      background: var(--accent);
+      color: var(--text-dark);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-right: 0.5rem;
+    }
+    
+    .step-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .elderly-help {
+      background: rgba(255, 222, 0, 0.06);
+      border: 1px dashed rgba(255, 222, 0, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+      color: #dfdfea;
+    }
+
+    .elderly-help summary {
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+      padding: 0.2rem 0;
+    }
+
+    .elderly-help summary:hover {
+      text-decoration: underline;
+    }
+
+    .elderly-help p {
+      margin-top: 0.5rem;
+      line-height: 1.5;
+      color: #cccccc;
+    }
+
+    .yuh-screenshot-desc {
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 3px solid var(--accent);
+      padding: 0.6rem 0.8rem;
+      margin-top: 0.5rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .yuh-tap-path {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Mehrwährungselemente */
+    .currency-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.75rem;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 1.25rem;
+      border-radius: 16px;
+      border: 1px solid var(--border-glass);
+    }
+
+    @media (max-width: 580px) {
+      .currency-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .currency-sublabel {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Logo & Header -->
+    <header>
+      <div class="logo-container">
+        <span class="logo-yuh">yuh</span>
+        <span class="logo-sub">Split</span>
+      </div>
+      <h1>Faire Depotaufteilung</h1>
+      <p style="font-size: 1.25rem; line-height: 1.6; max-width: 750px;">
+        Herzlich willkommen! Dieses Hilfswerkzeug unterstützt euch dabei, euer gemeinsames Yuh-Konto absolut gerecht, transparent und partnerschaftlich aufzuteilen. 
+        Da einer von euch das Depot behält und der andere in bar ausgezahlt wird, ziehen wir fiktive zukünftige Kosten ab. So steht am Ende für euch beide ein absolut ehrlicher und fairer Betrag.
+      </p>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="main-grid wizard-layout">
+      
+      <!-- Left Column: Input Form (Glassmorphism Panel) -->
+      <section id="inputs-panel" class="glass-panel" aria-labelledby="input-title">
+        <h2 id="input-title" class="panel-title" style="font-size: 1.75rem;">
+          <!-- Custom step icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Depotaufteilungs-Assistent
+        </h2>
+
+        <!-- Modus-Umschalter (Pill-Selector) -->
+        <div class="mode-selector">
+          <button type="button" id="mode-wizard" class="mode-btn active">Schritt-für-Schritt</button>
+          <button type="button" id="mode-expert" class="mode-btn">Experten-Modus</button>
+        </div>
+
+        <form id="calculator-form" class="wizard-mode" onsubmit="event.preventDefault();">
+          
+          <!-- Progress Bar (Visible only in Wizard Mode) -->
+          <div class="wizard-progress">
+            <span class="progress-dot active" data-step="1">Basis-Daten</span>
+            <span class="progress-dot" data-step="2">Währungen</span>
+            <span class="progress-dot" data-step="3">Depotwerte</span>
+            <span class="progress-dot" data-step="4">Kursgewinn</span>
+            <span class="progress-dot" data-step="5">Steuer</span>
+          </div>
+
+          <!-- Schritt 1: Partner A Name -->
+          <div class="wizard-step active" data-step="1">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              1. Wer übernimmt das Yuh-Depot?
+            </h3>
+            <div class="form-group">
+              <label for="partner-a-name" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;">Name Partner A (Depotübernehmer)</label>
+              <div class="input-wrapper">
+                <span class="input-icon">👤</span>
+                <input type="text" id="partner-a-name" value="Partner A" style="width: 100%; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.1rem 1.25rem 1.1rem 2.75rem; color: var(--text-main); font-family: inherit; font-size: 1.1rem; font-weight: 500; outline: none; transition: var(--transition);">
+              </div>
+              <div class="elderly-help" style="margin-top: 1rem;">
+                <p>Gib hier den Vornamen der Person ein, die das Yuh-Depot komplett übernimmt und in Zukunft alleine weiterführt.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 2: Partner B Name -->
+          <div class="wizard-step" data-step="2">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              2. Wer wird ausgezahlt?
+            </h3>
+            <div class="form-group">
+              <label for="partner-b-name" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;">Name Partner B (Barauszahlung)</label>
+              <div class="input-wrapper">
+                <span class="input-icon">👤</span>
+                <input type="text" id="partner-b-name" value="Partner B" style="width: 100%; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.1rem 1.25rem 1.1rem 2.75rem; color: var(--text-main); font-family: inherit; font-size: 1.1rem; font-weight: 500; outline: none; transition: var(--transition);">
+              </div>
+              <div class="elderly-help" style="margin-top: 1rem;">
+                <p>Gib hier den Namen der Person ein, die ihren Anteil ausgezahlt bekommt und aus der Depotgemeinschaft ausscheidet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 3: Auszahlungswährung -->
+          <div class="wizard-step" data-step="3">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              3. Auszahlungswährung
+            </h3>
+            <div class="form-group">
+              <label for="currency-select" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;">In welcher Währung soll Partner B ausgezahlt werden?</label>
+              <div class="input-wrapper">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+                </span>
+                <select id="currency-select" aria-label="Auszahlungswährung auswählen" style="font-size: 1.15rem; padding: 1.2rem 2.75rem;">
+                  <option value="EUR" selected>EUR (€ - Euro) — Standard für Deutschland</option>
+                  <option value="CHF">CHF (Schweizer Franken)</option>
+                  <option value="USD">USD ($ - US-Dollar)</option>
+                  <option value="GBP">GBP (£ - Britische Pfund)</option>
+                </select>
+                <span class="select-arrow">▼</span>
+              </div>
+              <div class="elderly-help" style="margin-top: 1rem;">
+                <p>Wählt hier die Währung, in der die Auszahlung stattfinden soll. Alle Depotwerte werden automatisch und präzise umgerechnet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 4: Stichtag -->
+          <div class="wizard-step" data-step="4">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              4. Euer Stichtag
+            </h3>
+            <div class="form-group">
+              <label for="stichtag-date" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;">Welcher Tag soll als Stichtag gelten?</label>
+              <div class="input-wrapper">
+                <span class="input-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+                <input type="date" id="stichtag-date" style="width: 100%; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.2rem 1.25rem 1.2rem 2.75rem; color: var(--text-main); font-family: inherit; font-size: 1.15rem; font-weight: 500; outline: none; transition: var(--transition);" value="2026-05-22">
+              </div>
+              <div class="elderly-help" style="margin-top: 1rem;">
+                <p>Der Stichtag bestimmt, zu welchen Kursen wir die Werte berechnen. Wählt idealerweise den heutigen Tag oder den Tag, an dem ihr die Werte aus eurer Yuh-App ablest.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 5: Mehrwährungs-Assistent aktivieren? -->
+          <div class="wizard-step" data-step="5">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              5. Fremdwährungen auf dem Konto?
+            </h3>
+            <div class="form-group">
+              <input type="checkbox" id="multi-curr-active" style="display: none;">
+              
+              <div class="choice-cards-container" style="display: flex; gap: 1.25rem; margin-top: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <div class="choice-card" id="choice-multi-yes" style="flex: 1; min-width: 250px; padding: 1.5rem; background: var(--bg-card); border: 2px solid var(--border-glass); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition); text-align: left; position: relative;">
+                  <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <span style="font-size: 2rem;">🗺️</span>
+                    <div>
+                      <div style="font-weight: 800; font-size: 1.15rem; color: #ffffff; margin-bottom: 0.25rem;">Ja, Assistenten starten</div>
+                      <div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.4;">Ich habe Aktien, ETFs oder Bargeld in verschiedenen Währungen (EUR, CHF, USD, GBP) in der Yuh-App.</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="choice-card" id="choice-multi-no" style="flex: 1; min-width: 250px; padding: 1.5rem; background: var(--bg-card); border: 2px solid var(--border-glass); border-radius: var(--radius-md); cursor: pointer; transition: var(--transition); text-align: left; position: relative;">
+                  <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <span style="font-size: 2rem;">💶</span>
+                    <div>
+                      <div style="font-weight: 800; font-size: 1.15rem; color: #ffffff; margin-bottom: 0.25rem;">Nein, einfache Eingabe</div>
+                      <div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.4;">Mein ganzes Yuh-Konto läuft nur in einer einzigen Währung (z. B. komplett in Euro).</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="elderly-help" style="margin-top: 1rem;">
+                <p><strong>Warum ist das wichtig?</strong> Yuh ist ein Schweizer Konto und erlaubt das Halten von Vermögen in Euro, Schweizer Franken, US-Dollar und Britischen Pfund. Wenn ihr Aktien oder Cash in anderen Währungen habt, rechnet dieser Rechner alles exakt um und zieht fair die 0,95% Wechselgebühr von Yuh ab, damit am Ende kein Partner benachteiligt wird.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 6: Mehrwährung - Wertpapierbestände -->
+          <div class="wizard-step" data-step="6">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              6. Wertpapiere je Währung eintragen
+            </h3>
+            <p style="font-size: 0.95rem; color: #cccccc; line-height: 1.5; margin-bottom: 1.25rem;">
+              Trage hier den reinen Wert deiner Anlagen (Aktien/ETFs) für jede Währung getrennt ein, wie sie in deiner Yuh-App unter "Anlegen" aufgelistet sind.
+            </p>
+            <div class="currency-grid">
+              <div>
+                <div class="currency-sublabel">Wertpapiere in EUR (€)</div>
+                <input type="number" id="mc-stocks-eur" value="20000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">Wertpapiere in CHF (fr.)</div>
+                <input type="number" id="mc-stocks-chf" value="10000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">Wertpapiere in USD ($)</div>
+                <input type="number" id="mc-stocks-usd" value="5000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">Wertpapiere in GBP (£)</div>
+                <input type="number" id="mc-stocks-gbp" value="5000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+            </div>
+            <div class="elderly-help" style="margin-top: 1.5rem;">
+              <h4 style="color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">🔍 Wo findest du das in deiner Yuh-App?</h4>
+              <p>Tippe unten auf <span class="yuh-tap-path">Anlegen</span> und scrolle durch deine Anlagen. Yuh listet das Symbol jeder Aktie (z.B. CH für Schweizer Aktien, US für amerikanische Aktien) auf. Addiere einfach die Werte derselben Währung zusammen.</p>
+            </div>
+          </div>
+
+          <!-- Schritt 7: Mehrwährung - Bargeldbestände -->
+          <div class="wizard-step" data-step="7">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              7. Bargeld (Cash) je Währung eintragen
+            </h3>
+            <p style="font-size: 0.95rem; color: #cccccc; line-height: 1.5; margin-bottom: 1.25rem;">
+              Trage hier das nicht investierte Bargeld-Guthaben für jede Währung getrennt ein.
+            </p>
+            <div class="currency-grid">
+              <div>
+                <div class="currency-sublabel">Bargeld in EUR (€)</div>
+                <input type="number" id="mc-cash-eur" value="5000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">Bargeld in CHF (fr.)</div>
+                <input type="number" id="mc-cash-chf" value="3000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">Bargeld in USD ($)</div>
+                <input type="number" id="mc-cash-usd" value="1000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">Bargeld in GBP (£)</div>
+                <input type="number" id="mc-cash-gbp" value="1000.00" min="0" step="0.01" style="padding: 0.8rem 1rem;">
+              </div>
+            </div>
+            <div class="elderly-help" style="margin-top: 1.5rem;">
+              <h4 style="color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">🔍 Wo findest du das in deiner Yuh-App?</h4>
+              <p>Tippe auf der Startseite (Home) auf dein Guthaben. Dort zeigt Yuh eine Liste aller Währungskonten (EUR, CHF, USD, GBP) und den Bargeldbestand an, der dort jeweils liegt.</p>
+            </div>
+          </div>
+
+          <!-- Schritt 8: Mehrwährung - Wechselkurse & FX-Gebühr -->
+          <div class="wizard-step" data-step="8">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              8. Wechselkurse & FX-Gebühr
+            </h3>
+            <p style="font-size: 0.95rem; color: #cccccc; line-height: 1.5; margin-bottom: 1.25rem;">
+              Dies sind die Wechselkurse zum Gegenwert in EUR. Du kannst sie nach Bedarf live anpassen.
+            </p>
+            <div class="currency-grid" style="background: rgba(0,0,0,0.15); margin-bottom: 1.25rem;">
+              <div>
+                <div class="currency-sublabel">1 CHF in EUR</div>
+                <input type="number" id="mc-rate-chf" value="1.04" step="0.001" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">1 USD in EUR</div>
+                <input type="number" id="mc-rate-usd" value="0.93" step="0.001" style="padding: 0.8rem 1rem;">
+              </div>
+              <div>
+                <div class="currency-sublabel">1 GBP in EUR</div>
+                <input type="number" id="mc-rate-gbp" value="1.19" step="0.001" style="padding: 0.8rem 1rem;">
+              </div>
+              <div style="display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+                Wechselkurse für 2026.
+              </div>
+            </div>
+            
+            <div class="switch-container" style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.2); margin-bottom: 0;">
+              <div class="switch-label-group">
+                <span style="font-weight: 600; font-size: 0.95rem; color: #ffffff;">Fremdwährungs-Wechselgebühr (0.95%)</span>
+                <span class="switch-sublabel">Berücksichtigt die Yuh-Umtauschgebühr auf den Fremdwährungsanteil (moralisch fair)</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="mc-fx-fee-switch" checked>
+                <span class="slider-switch"></span>
+              </label>
+            </div>
+            
+            <div class="elderly-help" style="margin-top: 1.5rem;">
+              <p>Da Partner B in der Hauptwährung ausgezahlt wird und Partner A die Fremdwährungsbestände behält, wird Partner A beim zukünftigen Verkauf/Umtausch Gebühren zahlen. Diese Gebühr gleicht das gerecht aus.</p>
+            </div>
+          </div>
+
+          <!-- Schritt 9: Gesamtwert des Yuh-Kontos (einfach) -->
+          <div class="wizard-step" data-step="9">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              9. Gesamtwert des Kontos
+            </h3>
+            <div class="form-group">
+              <label for="total-value-input" id="lbl-total-value" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;">Gesamtwert des gesamten Yuh-Kontos</label>
+              <div class="input-wrapper">
+                <span class="input-icon" id="icon-currency-total" style="font-size: 1.2rem; font-weight: bold;">€</span>
+                <input type="number" id="total-value-input" min="0" step="0.01" value="50000.00" placeholder="0.00" style="font-size: 1.25rem; padding: 1.2rem 1.25rem 1.2rem 2.75rem;">
+              </div>
+              <div class="range-slider-container" id="total-value-slider-container">
+                <input type="range" id="total-value-range" min="0" max="200000" step="500" value="50000">
+              </div>
+              
+              <div class="elderly-help" style="margin-top: 1.5rem;">
+                <h4 style="color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">🔍 Wo genau findest du das in deiner Yuh-App?</h4>
+                <p>Öffne die Yuh-App auf deinem Telefon:</p>
+                <div class="yuh-screenshot-desc">
+                  Schau direkt auf den <strong>Startbildschirm (Home)</strong> ganz oben. Dort siehst du eine große Zahl. Das ist euer <span class="yuh-tap-path">Gesamtwert</span> (Bargeld + Wertpapiere). Yuh rechnet dort bereits alle Währungen für euch um.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 10: Wertpapierwert (einfach) -->
+          <div class="wizard-step" data-step="10">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              10. Wert aller Wertpapiere
+            </h3>
+            <div class="form-group">
+              <label for="depot-value-input" id="lbl-depot-value" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;">Wert aller Wertpapiere (Aktien, ETFs, Krypto)</label>
+              <div class="input-wrapper">
+                <span class="input-icon" id="icon-currency-depot" style="font-size: 1.2rem; font-weight: bold;">€</span>
+                <input type="number" id="depot-value-input" min="0" step="0.01" value="40000.00" placeholder="0.00" style="font-size: 1.25rem; padding: 1.2rem 1.25rem 1.2rem 2.75rem;">
+              </div>
+              <div class="range-slider-container" id="depot-value-slider-container">
+                <input type="range" id="depot-value-range" min="0" max="200000" step="500" value="40000">
+              </div>
+              
+              <div class="elderly-help" style="margin-top: 1.5rem;">
+                <h4 style="color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">🔍 Wo genau findest du das in deiner Yuh-App?</h4>
+                <p>Öffne die Yuh-App:</p>
+                <div class="yuh-screenshot-desc">
+                  Tippe unten auf den Reiter <span class="yuh-tap-path">Anlegen</span> (das Symbol mit dem Kreisdiagramm). Ganz oben siehst du die Überschrift <strong>"Mein Portfolio"</strong> und darunter einen Betrag. Das ist der reine Wert deiner Anlagen.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 11: Erzielter Kursgewinn -->
+          <div class="wizard-step" data-step="11">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              11. Kursgewinn ermitteln
+            </h3>
+            <div class="form-group">
+              <label for="gain-value-input" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;">Gesamter erzielter Gewinn (Kursgewinn)</label>
+              <div class="input-wrapper">
+                <span class="input-icon" id="icon-currency-gain" style="font-size: 1.2rem; font-weight: bold;">€</span>
+                <input type="number" id="gain-value-input" step="0.01" value="12000.00" placeholder="0.00" style="font-size: 1.25rem; padding: 1.2rem 1.25rem 1.2rem 2.75rem;">
+              </div>
+              <div class="range-slider-container">
+                <input type="range" id="gain-value-range" min="-30000" max="100000" step="250" value="12000">
+              </div>
+              
+              <div class="elderly-help" style="margin-top: 1.5rem;">
+                <h4 style="color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">🔍 Wo genau findest du das in deiner Yuh-App?</h4>
+                <p>Öffne die Yuh-App:</p>
+                <div class="yuh-screenshot-desc">
+                  Tippe unten auf <span class="yuh-tap-path">Anlegen</span> und dann auf <strong>"Mein Portfolio"</strong>. Direkt neben deinem Portfoliowert steht eine kleinere Zahl in grüner Schrift (z. B. <i>"+12.000,00 EUR"</i>). Das ist der gesamte bisherige Wertzuwachs.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 12: Steuerfreibetrag -->
+          <div class="wizard-step" data-step="12">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              12. Euer Steuerfreibetrag
+            </h3>
+            <div class="form-group">
+              <label for="allowance-input" style="color: #ffffff; font-size: 1.05rem; font-weight: 700;">Steuerfreibetrag für Partner B (in EUR)</label>
+              <div class="input-wrapper">
+                <span class="input-icon" id="icon-currency-allowance">€</span>
+                <input type="number" id="allowance-input" min="0" step="100" value="1000" placeholder="z.B. 1000" style="font-size: 1.15rem; padding: 1.1rem 1.25rem 1.1rem 2.75rem;">
+              </div>
+              
+              <div class="elderly-help" style="margin-top: 1.5rem;">
+                <h4 style="color: var(--accent); font-weight: 700; margin-bottom: 0.5rem; font-size: 0.95rem;">🔍 Was ist das und warum sind hier 1.000 € eingetragen?</h4>
+                <p>In Deutschland darf jeder Bürger pro Jahr Gewinne aus Ersparnissen und Aktien bis zu <strong>1.000 € steuerfrei</strong> behalten (Sparer-Pauschbetrag).</p>
+                <p>Wenn Partner B diesen Freibetrag für das Depot einsetzt, verringert sich der latente Steuerabzug und Partner B erhält <strong>mehr Geld bar ausgezahlt</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schritt 13: Verlustvorteil anrechnen -->
+          <div class="wizard-step" data-step="13">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 1.25rem; font-family: 'Space Grotesk', sans-serif;">
+              13. Verlustvorteil berücksichtigen
+            </h3>
+            <div class="form-group">
+              <div class="switch-container" style="margin-bottom: 1rem;">
+                <div class="switch-label-group">
+                  <span style="font-weight: 600; font-size: 0.95rem;">Verlustvorteil anrechnen</span>
+                  <span class="switch-sublabel">Erstattet Steueranteil bei Gesamtverlust an Partner B (Verlusttopf-Vorteil für A)</span>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="loss-offset-switch" checked>
+                  <span class="slider-switch"></span>
+                </label>
+              </div>
+              
+              <div class="elderly-help" style="margin-top: 1.5rem;">
+                <p>Falls das Depot insgesamt im Verlust steht (Schritt 11 ist ein Miese-Wert), verbleiben die Verluste als "Verlustvorteil" im Depot bei Partner A. Dieser Schalter erstattet Partner B diesen Wertanteil fair zurück, da Partner A diese Verluste später steuerlich nutzen kann.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons (Visible only in Wizard Mode) -->
+          <div class="wizard-navigation">
+            <button type="button" class="btn" id="btn-wizard-prev" style="background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-glass); padding: 1.1rem 1.75rem; border-radius: var(--radius-md); font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: var(--transition);">
+              ← Zurück
+            </button>
+            <button type="button" class="btn" id="btn-wizard-next" style="background: var(--accent); color: var(--text-dark); border: none; padding: 1.1rem 2.2rem; border-radius: var(--radius-md); font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow-neon);">
+              Weiter →
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- Right Column: Live Calculation Results & Charts -->
+      <section id="results-panel" class="glass-panel" aria-labelledby="results-title" style="position: sticky; top: 2rem;">
+        <h2 id="results-title" class="panel-title" style="font-size: 1.75rem;">
+          <!-- Calculator Icon SVG -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="16"></line><line x1="9" y1="16" x2="15" y2="16"></line><line x1="15" y1="16" x2="15" y2="22"></line><line x1="12" y1="16" x2="12" y2="22"></line><path d="M12 7h.01"></path><path d="M16 7h.01"></path><path d="M8 7h.01"></path><path d="M12 11h.01"></path><path d="M16 11h.01"></path><path d="M8 11h.01"></path></svg>
+          Euer faires Ergebnis
+        </h2>
+
+        <!-- Main Big Result Card -->
+        <div class="result-card" style="padding: 2.75rem 2rem;">
+          <div class="result-header" style="font-size: 1.15rem; font-weight: 600;">Auszahlungsbetrag in bar für <span id="partner-b-display-card" style="color: #ffffff; text-decoration: underline;">Partner B</span>:</div>
+          <div class="result-amount" id="final-payout-amount" style="font-size: 3.75rem;">0.00 <span class="currency-label">EUR</span></div>
+          <div class="result-subtitle" id="formula-status" style="font-size: 1.05rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Rechnerisch & moralisch fair geteilt
+          </div>
+        </div>
+
+        <!-- SVG Donut Chart Visualization -->
+        <div class="chart-container" style="height: 180px; margin: 1rem 0;">
+          <svg width="180" height="180" class="donut-chart" viewBox="0 0 42 42">
+            <circle class="donut-ring" cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="rgba(255,255,255,0.03)" stroke-width="4.5"></circle>
+            
+            <!-- Segment 1: Final Cash Payout to Partner B (Accent Yellow) -->
+            <circle class="donut-segment dot-final" id="segment-final" cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="var(--accent)" stroke-width="4.5" stroke-dasharray="80 20" stroke-dashoffset="0"></circle>
+            
+            <!-- Segment 2: Virtual Yuh Selling Fees (Red) -->
+            <circle class="donut-segment dot-fee" id="segment-fee" cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="var(--danger)" stroke-width="4.5" stroke-dasharray="10 90" stroke-dashoffset="80"></circle>
+            
+            <!-- Segment 3: Latent Taxes (Orange) -->
+            <circle class="donut-segment dot-tax" id="segment-tax" cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="var(--warning)" stroke-width="4.5" stroke-dasharray="10 90" stroke-dashoffset="90"></circle>
+          </svg>
+        </div>
+
+        <!-- Detailed Breakdown -->
+        <div class="breakdown-list" aria-label="Detailaufschlüsselung">
+          
+          <!-- 1. Nominaler Hälftiger Depotwert -->
+          <div class="breakdown-item" style="padding: 1.1rem 1.35rem;">
+            <div class="breakdown-label">
+              <span class="indicator-dot dot-nominal"></span>
+              <span style="font-size: 1rem;">Nennwert (50% vom Ganzen)</span>
+            </div>
+            <div class="breakdown-value" id="nominal-share-display" style="font-size: 1.15rem;">0.00 EUR</div>
+          </div>
+
+          <!-- 2. Fiktiver Gebührenabzug -->
+          <div class="breakdown-item" style="padding: 1.1rem 1.35rem;">
+            <div class="breakdown-label">
+              <span class="indicator-dot dot-fee"></span>
+              <span style="font-size: 1rem;">Abzug: Zukünftige Verkaufsgebühr (0.5%)</span>
+            </div>
+            <div class="breakdown-value value-negative" id="fee-deduction-display" style="font-size: 1.15rem;">-0.00 EUR</div>
+          </div>
+
+          <!-- 2b. Mehrwährungs-Wechselgebühr (Optional) -->
+          <div class="breakdown-item" id="fx-fee-breakdown-item" style="padding: 1.1rem 1.35rem; display: none;">
+            <div class="breakdown-label">
+              <span class="indicator-dot dot-fee" style="background-color: #f43f5e;"></span>
+              <span style="font-size: 1rem;">Abzug: Yuh-Wechselgebühr (0.95%)</span>
+            </div>
+            <div class="breakdown-value value-negative" id="fx-fee-deduction-display" style="font-size: 1.15rem;">-0.00 EUR</div>
+          </div>
+
+          <!-- 3. Latenter Steuerabzug -->
+          <div class="breakdown-item" style="padding: 1.1rem 1.35rem;">
+            <div class="breakdown-label">
+              <span class="indicator-dot dot-tax"></span>
+              <span style="font-size: 1rem;">Abzug: Zukünftige Steuern (<span id="tax-rate-display">26.38%</span>)</span>
+            </div>
+            <div class="breakdown-value value-negative" id="tax-deduction-display" style="font-size: 1.15rem;">-0.00 EUR</div>
+          </div>
+
+          <!-- 4. Finaler Auszahlungsbetrag -->
+          <div class="breakdown-item" style="border-top: 2px solid var(--accent); background: rgba(255,222,0,0.03); padding: 1.25rem 1.5rem;">
+            <div class="breakdown-label">
+              <span class="indicator-dot dot-final"></span>
+              <strong style="font-size: 1.1rem;">Deine faire Auszahlung</strong>
+            </div>
+            <div class="breakdown-value value-final" id="final-payout-display" style="font-size: 1.35rem;">0.00 EUR</div>
+          </div>
+
+        </div>
+
+        <!-- Call to Action Buttons -->
+        <div class="btn-group" style="margin-top: 1.75rem; flex-direction: column; gap: 0.75rem;">
+          <button type="button" class="btn btn-primary" id="open-report-btn" style="font-size: 1.1rem; padding: 1.2rem 1.5rem; width: 100%;">
+            <!-- Document SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            Aufteilungsprotokoll ausdrucken
+          </button>
+          
+          <button type="button" class="btn btn-secondary" id="btn-adjust-values" style="font-size: 1.1rem; padding: 1.1rem 1.5rem; width: 100%; border: 1px solid var(--border-glass); background: rgba(255, 255, 255, 0.05); display: none;">
+            ← Werte anpassen (Zurück)
+          </button>
+        </div>
+
+        <!-- Info / Disclaimer Box -->
+        <div class="info-box" style="margin-top: 1.5rem; padding: 1.25rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <div class="info-box-text" style="font-size: 0.925rem; line-height: 1.5;">
+            <strong>Warum machen wir diese Abzüge?</strong> 
+            Partner B erhält sofort <em>echtes Geld auf das Bankkonto</em> ausgezahlt und muss sich nie wieder um Steuern, Wechselkursverluste oder Transaktionsgebühren für dieses Depot kümmern. 
+            Partner A behält das Depot. Wenn Partner A die Aktien in ein paar Jahren verkauft und eventuelle Fremdwährungen in Euro umwechselt, muss er die Trading-Gebühren (0,5 %), die Yuh-Wechselgebühren (0,95 %) und die Steuern komplett alleine bezahlen. 
+            Die Abzüge stellen sicher, dass ihr beide nach der Aufteilung exakt gleich viel Vermögen übrig behaltet.
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 yuhSplit | Rechnerisch & moralisch faire Depotaufteilung.</p>
+      <p>Entwickelt auf Basis finanzmathematischer Standards. Keine Rechts- oder Steuerberatung. <a href="https://www.yuh.com" target="_blank" rel="noopener">yuh.com besuchen</a></p>
+    </footer>
+
+  </div>
+
+  <!-- PRINT REPORT MODAL (HIDDEN BY DEFAULT, SHOWN ON ACTION) -->
+  <div id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="report-dialog">
+      
+      <!-- Report Controls (Sticky Header) -->
+      <div class="report-controls">
+        <h3 id="report-modal-title" style="font-size: 1.25rem;">Aufteilungsvereinbarung & Aufteilungsprotokoll</h3>
+        <div style="display: flex; gap: 0.75rem;">
+          <button type="button" class="btn btn-primary" id="print-now-btn" style="padding: 0.6rem 1.25rem; font-size: 0.95rem;">
+            Drucken / Als PDF speichern
+          </button>
+          <button type="button" class="btn btn-secondary" id="close-report-btn" style="padding: 0.6rem 1.25rem; font-size: 0.95rem;">
+            Schließen
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Print Body -->
+      <div class="report-body" id="print-area">
+        <div class="report-document">
+          
+          <!-- Report Header -->
+          <div class="report-header">
+            <div class="report-title">
+              <h2>Vereinbarung zur Depotaufteilung</h2>
+              <p>Rechnerische Grundlage für eine friedliche und einvernehmliche Vermögensaufteilung</p>
+            </div>
+            <div class="report-logo">yuhSplit</div>
+          </div>
+
+          <!-- Metadata Section -->
+          <div class="report-meta-grid">
+            <div class="report-meta-item">
+              <strong>Stichtag der Bewertung</strong>
+              <span id="rpt-date">22. Mai 2026</span>
+            </div>
+            <div class="report-meta-item">
+              <strong>Depot-Plattform</strong>
+              <span>Yuh App (Schweiz) — Mehrwährungskonto</span>
+            </div>
+            <div class="report-meta-item">
+              <strong>Partner A (Depotübernehmer)</strong>
+              <span id="rpt-partner-a">Partner A</span>
+            </div>
+            <div class="report-meta-item">
+              <strong>Partner B (Barauszahlung)</strong>
+              <span id="rpt-partner-b">Partner B</span>
+            </div>
+          </div>
+
+          <!-- Preamble -->
+          <p style="font-size: 1.05rem; margin-bottom: 1.5rem;">
+            Diese Vereinbarung dient der gütlichen, friedlichen und rechnerisch korrekten Auseinandersetzung des gemeinsamen Depotvermögens auf dem Konto bei der Schweizer Yuh-App zwecks Auflösung der Partnergemeinschaft. 
+            Beide Parteien erklären, dass sie von Beginn an zu exakt gleichen Teilen (50 % zu 50 %) finanzielle Beiträge auf dieses Konto eingezahlt haben. 
+            Das Konto hält Guthaben und Wertpapiere in verschiedenen Währungen (EUR, CHF, USD, GBP), welche für die Aufteilung rechnerisch fair in Euro zusammengeführt wurden.
+            <strong>Partner A</strong> übernimmt das Depot mit allen Wertpapieren vollumfänglich und führt es auf eigenen Namen weiter. 
+            <strong>Partner B</strong> scheidet aus der Depotgemeinschaft aus und wird in bar von Partner A in der Auszahlungswährung ausbezahlt.
+          </p>
+
+          <h3 class="report-section-title">1. Abgelesene Werte am Stichtag (Gesamt-Gegenwert in Euro)</h3>
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Bezeichnung aus der Yuh-App (aggregiert)</th>
+                <th style="text-align: right;">Wert am Stichtag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gesamtwert des Kontos</strong> (Bargeld + Wertpapiere)</td>
+                <td style="text-align: right;" id="rpt-total-value">50.000,00 EUR</td>
+              </tr>
+              <tr>
+                <td><strong>Reiner Wert der Wertpapiere</strong> (Aktien/ETFs/Krypto)</td>
+                <td style="text-align: right;" id="rpt-depot-value">40.000,00 EUR</td>
+              </tr>
+              <tr>
+                <td><strong>Reiner Bargeldbestand</strong> (Gesamtwert abzüglich Wertpapiere)</td>
+                <td style="text-align: right;" id="rpt-cash-value">10.000,00 EUR</td>
+              </tr>
+              <tr>
+                <td><strong>Erzielter Kursgewinn</strong> (Wertpapiere abzüglich Kaufkosten)</td>
+                <td style="text-align: right;" id="rpt-gains-value">12.000,00 EUR</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="report-section-title">2. Aufteilungsberechnung und faire Abzüge</h3>
+          <p style="margin-bottom: 1rem;">
+            Da Partner B sofort freies Bargeld in Euro erhält und Partner A das Depot inklusive aller latenten Fremdwährungsrisiken, Währungswechselgebühren und zukünftigen Transaktionskosten übernimmt, werden folgende Abzüge auf den nominalen Hälftigkeitsanteil von Partner B erhoben:
+          </p>
+          
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Berechnungsschritt</th>
+                <th>Berechnungsbasis</th>
+                <th style="text-align: right;">Betrag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Hälftiger Nominalwert für Partner B (50%)</strong></td>
+                <td>50,00 % auf Gesamtwert</td>
+                <td style="text-align: right;" id="rpt-nominal-share">25.000,00 EUR</td>
+              </tr>
+              <tr>
+                <td><strong>Abzug: Fiktive Verkaufsgebühr (0,5%)</strong></td>
+                <td>0,50 % auf Wertpapieranteil Partner B (<span id="rpt-fee-basis">20.000,00 EUR</span>)</td>
+                <td style="text-align: right; color: #ef4444;" id="rpt-fee-deduction">-100,00 EUR</td>
+              </tr>
+              <tr id="rpt-fx-fee-row" style="display: none;">
+                <td><strong>Abzug: Fiktive Yuh-Wechselkursgebühr (0,95%)</strong></td>
+                <td>0,95 % auf Fremdwährungsanteil Partner B (<span id="rpt-fx-basis">0,00 EUR</span>)</td>
+                <td style="text-align: right; color: #ef4444;" id="rpt-fx-deduction">-0,00 EUR</td>
+              </tr>
+              <tr>
+                <td><strong>Abzug: Zukünftige Steuern (Deutschland)</strong></td>
+                <td><span id="rpt-tax-rate">26,38</span> % auf Gewinnanteil (<span id="rpt-tax-basis">6.000,00 EUR</span>), abzüglich Freibetrag</td>
+                <td style="text-align: right; color: #f97316;" id="rpt-tax-deduction">-1.318,75 EUR</td>
+              </tr>
+              <tr class="total-row">
+                <td><strong>Faire Barauszahlung an Partner B</strong></td>
+                <td><strong>Auszuzahlender Endbetrag (in EUR)</strong></td>
+                <td style="text-align: right; font-size: 1.3rem;" id="rpt-final-payout">23.581,25 EUR</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="report-section-title">3. Mathematische Formel zur Nachberechnung</h3>
+          <div class="report-math-box" style="font-size: 0.85rem; line-height: 1.5; white-space: normal;">
+            <strong>Auszahlung B</strong> = (Gesamtwert / 2) <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - ((Wertpapiere / 2) * 0.005) <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - ((Fremdwährungsanteil / 2) * 0.0095) <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; - (Max(0, (Gewinn / 2) - Sparerfreibetrag) * 0.26375)
+          </div>
+
+          <h3 class="report-section-title">4. Vereinbarung und Freigabe</h3>
+          <p style="font-size: 1rem; line-height: 1.6;">
+            Mit der Unterzeichnung dieser Vereinbarung erklären sich beide Parteien mit der oben aufgeführten, rechnerisch und moralisch ausgewogenen Vermögensaufteilung einverstanden. 
+            Partner A verpflichtet sich, den Auszahlungsbetrag in Höhe von <strong><span id="rpt-final-payout-text">23.581,25 EUR</span></strong> innerhalb von 14 Tagen auf das von Partner B benannte Bankkonto zu überweisen. 
+            Mit dem Eingang dieser Überweisung auf dem Konto von Partner B sind sämtliche gegenseitigen Ansprüche in Bezug auf das Yuh-Anlagekonto und dessen Wertpapierbestände vollständig und unwiderruflich abgegolten. 
+            Partner A ist ab diesem Zeitpunkt der alleinige Inhaber des Depots und aller darin enthaltenen Bestände.
+          </p>
+
+          <!-- Signature Fields -->
+          <div class="signatures-section">
+            <div class="signature-block">
+              <div class="signature-line">Ort, Datum — Unterschrift Partner A (<span id="rpt-sign-a">Partner A</span>)</div>
+            </div>
+            <div class="signature-block">
+              <div class="signature-line">Ort, Datum — Unterschrift Partner B (<span id="rpt-sign-b">Partner B</span>)</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JS Logic -->
+  <script>
+// YUH DEPOT SPLIT CALCULATOR - CONTROLLER LOGIC (OPTIMIZED FOR MULTI-CURRENCY & GERMANY)
+
+document.addEventListener('DOMContentLoaded', () => {
+  // State variables - Voreingestellt auf Deutschland (DE)
+  let currentResidence = 'DE'; 
+  let currentTaxRate = 0.26375; // 26,375% Abgeltungsteuer inkl. Solidaritätszuschlag
+  let currencySymbol = '€';
+
+  // DOM Elements - Inputs (Main Settings)
+  const totalValueInput = document.getElementById('total-value-input');
+  const totalValueRange = document.getElementById('total-value-range');
+  const depotValueInput = document.getElementById('depot-value-input');
+  const depotValueRange = document.getElementById('depot-value-range');
+  const gainValueInput = document.getElementById('gain-value-input');
+  const gainValueRange = document.getElementById('gain-value-range');
+  const currencySelect = document.getElementById('currency-select');
+  const stichtagDate = document.getElementById('stichtag-date');
+  const partnerAName = document.getElementById('partner-a-name');
+  const partnerBName = document.getElementById('partner-b-name');
+  const allowanceInput = document.getElementById('allowance-input');
+  const lossOffsetSwitch = document.getElementById('loss-offset-switch');
+
+  // DOM Elements - Multi-Currency Assistant (Assistent)
+  const multiCurrContent = document.getElementById('multi-curr-content');
+  const multiCurrActive = document.getElementById('multi-curr-active');
+  const choiceMultiYes = document.getElementById('choice-multi-yes');
+  const choiceMultiNo = document.getElementById('choice-multi-no');
+  
+  // Multi-Currency Inputs: Stocks
+  const mcStocksEur = document.getElementById('mc-stocks-eur');
+  const mcStocksChf = document.getElementById('mc-stocks-chf');
+  const mcStocksUsd = document.getElementById('mc-stocks-usd');
+  const mcStocksGbp = document.getElementById('mc-stocks-gbp');
+  
+  // Multi-Currency Inputs: Cash
+  const mcCashEur = document.getElementById('mc-cash-eur');
+  const mcCashChf = document.getElementById('mc-cash-chf');
+  const mcCashUsd = document.getElementById('mc-cash-usd');
+  const mcCashGbp = document.getElementById('mc-cash-gbp');
+  
+  // Multi-Currency Inputs: Exchange Rates
+  const mcRateChf = document.getElementById('mc-rate-chf');
+  const mcRateUsd = document.getElementById('mc-rate-usd');
+  const mcRateGbp = document.getElementById('mc-rate-gbp');
+  const mcFxFeeSwitch = document.getElementById('mc-fx-fee-switch');
+
+  // DOM Elements - Collapsible Advanced
+  const advContent = document.getElementById('adv-content');
+
+  // DOM Elements - Outputs
+  const finalPayoutAmount = document.getElementById('final-payout-amount');
+  const partnerBDisplayCard = document.getElementById('partner-b-display-card');
+  const nominalShareDisplay = document.getElementById('nominal-share-display');
+  const feeDeductionDisplay = document.getElementById('fee-deduction-display');
+  const fxFeeBreakdownItem = document.getElementById('fx-fee-breakdown-item');
+  const fxFeeDeductionDisplay = document.getElementById('fx-fee-deduction-display');
+  const taxRateDisplay = document.getElementById('tax-rate-display');
+  const taxDeductionDisplay = document.getElementById('tax-deduction-display');
+  const finalPayoutDisplay = document.getElementById('final-payout-display');
+
+  // DOM Elements - SVG Chart Segments
+  const segmentFinal = document.getElementById('segment-final');
+  const segmentFee = document.getElementById('segment-fee');
+  const segmentTax = document.getElementById('segment-tax');
+
+  // DOM Elements - Modal & Print Report
+  const reportModal = document.getElementById('report-modal');
+  const openReportBtn = document.getElementById('open-report-btn');
+  const closeReportBtn = document.getElementById('close-report-btn');
+  const printNowBtn = document.getElementById('print-now-btn');
+
+  // Report Specific fields
+  const rptDate = document.getElementById('rpt-date');
+  const rptPartnerA = document.getElementById('rpt-partner-a');
+  const rptPartnerB = document.getElementById('rpt-partner-b');
+  const rptTotalValue = document.getElementById('rpt-total-value');
+  const rptDepotValue = document.getElementById('rpt-depot-value');
+  const rptCashValue = document.getElementById('rpt-cash-value');
+  const rptGainsValue = document.getElementById('rpt-gains-value');
+  const rptNominalShare = document.getElementById('rpt-nominal-share');
+  const rptFeeBasis = document.getElementById('rpt-fee-basis');
+  const rptFeeDeduction = document.getElementById('rpt-fee-deduction');
+  const rptFxFeeRow = document.getElementById('rpt-fx-fee-row');
+  const rptFxBasis = document.getElementById('rpt-fx-basis');
+  const rptFxDeduction = document.getElementById('rpt-fx-deduction');
+  const rptResidence = document.getElementById('rpt-residence');
+  const rptTaxRate = document.getElementById('rpt-tax-rate');
+  const rptTaxBasis = document.getElementById('rpt-tax-basis');
+  const rptTaxDeduction = document.getElementById('rpt-tax-deduction');
+  const rptFinalPayout = document.getElementById('rpt-final-payout');
+  const rptFinalPayoutText = document.getElementById('rpt-final-payout-text');
+  const rptSignA = document.getElementById('rpt-sign-a');
+  const rptSignB = document.getElementById('rpt-sign-b');
+
+  // Helper: Format Currency
+  function formatMoney(amount, symbol) {
+    const formatted = Math.abs(amount).toLocaleString('de-DE', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    return (amount < 0 ? '-' : '') + formatted + ' ' + symbol;
+  }
+
+  // Helper: Format Date to German Standard
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('de-DE', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  }
+
+  // Synchronize inputs and sliders
+  function syncValue(input, slider, isGain = false) {
+    input.addEventListener('input', () => {
+      let val = parseFloat(input.value) || 0;
+      if (!isGain && val < 0) val = 0;
+      
+      // Safety limits
+      if (input === depotValueInput) {
+        const total = parseFloat(totalValueInput.value) || 0;
+        if (val > total) {
+          val = total;
+          input.value = total.toFixed(2);
+        }
+      }
+      
+      slider.value = val;
+      calculate();
+    });
+
+    slider.addEventListener('input', () => {
+      let val = parseFloat(slider.value);
+      if (slider === depotValueRange) {
+        const total = parseFloat(totalValueInput.value) || 0;
+        if (val > total) {
+          val = total;
+          slider.value = total;
+        }
+      }
+      
+      input.value = val.toFixed(2);
+      calculate();
+    });
+  }
+
+  syncValue(totalValueInput, totalValueRange);
+  syncValue(depotValueInput, depotValueRange);
+  syncValue(gainValueInput, gainValueRange, true);
+
+  // When total value changes, make sure depot value slider limits match
+  totalValueInput.addEventListener('change', () => {
+    const total = parseFloat(totalValueInput.value) || 0;
+    depotValueRange.max = total;
+    if (parseFloat(depotValueInput.value) > total) {
+      depotValueInput.value = total.toFixed(2);
+      depotValueRange.value = total;
+    }
+    calculate();
+  });
+  
+  totalValueRange.addEventListener('input', () => {
+    const total = parseFloat(totalValueRange.value) || 0;
+    depotValueRange.max = total;
+    if (parseFloat(depotValueInput.value) > total) {
+      depotValueInput.value = total.toFixed(2);
+      depotValueRange.value = total;
+    }
+  });
+
+  // Handle Currency Selection Change
+  currencySelect.addEventListener('change', () => {
+    const currency = currencySelect.value;
+    if (currency === 'EUR') currencySymbol = '€';
+    else if (currency === 'CHF') currencySymbol = 'CHF';
+    else if (currency === 'USD') currencySymbol = '$';
+    else if (currency === 'GBP') currencySymbol = '£';
+
+    document.getElementById('icon-currency-total').textContent = currencySymbol;
+    document.getElementById('icon-currency-depot').textContent = currencySymbol;
+    document.getElementById('icon-currency-gain').textContent = currencySymbol;
+    document.getElementById('icon-currency-allowance').textContent = currencySymbol;
+
+    // Convert allowance automatically
+    const rChf = parseFloat(mcRateChf.value) || 1.04;
+    const rUsd = parseFloat(mcRateUsd.value) || 0.93;
+    const rGbp = parseFloat(mcRateGbp.value) || 1.19;
+    
+    let defaultAllowance = 1000;
+    if (currency === 'CHF' && rChf > 0) {
+      defaultAllowance = Math.round(1000 / rChf / 50) * 50;
+    } else if (currency === 'USD' && rUsd > 0) {
+      defaultAllowance = Math.round(1000 / rUsd / 50) * 50;
+    } else if (currency === 'GBP' && rGbp > 0) {
+      defaultAllowance = Math.round(1000 / rGbp / 50) * 50;
+    }
+    allowanceInput.value = defaultAllowance;
+
+    calculate();
+  });
+
+
+
+  // Toggle Multi-Currency Mode (Lock/Unlock main fields)
+  multiCurrActive.addEventListener('change', () => {
+    const isActive = multiCurrActive.checked;
+    
+    totalValueInput.disabled = isActive;
+    depotValueInput.disabled = isActive;
+    totalValueRange.disabled = isActive;
+    depotValueRange.disabled = isActive;
+    
+    // Hide or show sliders
+    const slider1 = document.getElementById('total-value-slider-container');
+    const slider2 = document.getElementById('depot-value-slider-container');
+    
+    if (isActive) {
+      slider1.style.opacity = '0.3';
+      slider1.style.pointerEvents = 'none';
+      slider2.style.opacity = '0.3';
+      slider2.style.pointerEvents = 'none';
+      
+      document.getElementById('lbl-total-value').textContent = "Gesamtwert des Kontos (Vom Assistenten berechnet)";
+      document.getElementById('lbl-depot-value').textContent = "Wert aller Wertpapiere (Vom Assistenten berechnet)";
+    } else {
+      slider1.style.opacity = '1';
+      slider1.style.pointerEvents = 'auto';
+      slider2.style.opacity = '1';
+      slider2.style.pointerEvents = 'auto';
+      
+      document.getElementById('lbl-total-value').textContent = "Gesamtwert des Yuh-Kontos (Wertpapiere + Cash)";
+      document.getElementById('lbl-depot-value').textContent = "Reiner Wert der Wertpapiere (ETFs/Aktien, ohne Cash)";
+    }
+    
+    syncChoiceCards();
+    calculate();
+  });
+
+  // Attach event listeners to all multi-currency fields
+  const mcInputs = [
+    mcStocksEur, mcStocksChf, mcStocksUsd, mcStocksGbp,
+    mcCashEur, mcCashChf, mcCashUsd, mcCashGbp,
+    mcRateChf, mcRateUsd, mcRateGbp, mcFxFeeSwitch
+  ];
+  mcInputs.forEach(input => {
+    input.addEventListener('input', () => {
+      if (multiCurrActive.checked) calculate();
+    });
+    input.addEventListener('change', () => {
+      if (multiCurrActive.checked) calculate();
+    });
+  });
+
+  // Handle Allowance & Loss Switch
+  allowanceInput.addEventListener('input', calculate);
+  lossOffsetSwitch.addEventListener('change', calculate);
+
+  // Handle Names live synchronization
+  partnerAName.addEventListener('input', () => {
+    const name = partnerAName.value.trim() || 'Partner A';
+    rptPartnerA.textContent = name;
+    rptSignA.textContent = name;
+  });
+
+  partnerBName.addEventListener('input', () => {
+    const name = partnerBName.value.trim() || 'Partner B';
+    partnerBDisplayCard.textContent = name;
+    rptPartnerB.textContent = name;
+    rptSignB.textContent = name;
+  });
+
+
+
+  // MAIN FINANCIAL CALCULATION ENGINE
+  function calculate() {
+    const currency = currencySelect.value;
+    const isMcActive = multiCurrActive.checked;
+    
+    // Determine conversion factor from EUR to the selected payout currency
+    let eurToSelectedRate = 1.0;
+    const rChf = parseFloat(mcRateChf.value) || 1.04;
+    const rUsd = parseFloat(mcRateUsd.value) || 0.93;
+    const rGbp = parseFloat(mcRateGbp.value) || 1.19;
+
+    if (currency === 'CHF') {
+      eurToSelectedRate = rChf > 0 ? 1 / rChf : 1.0;
+    } else if (currency === 'USD') {
+      eurToSelectedRate = rUsd > 0 ? 1 / rUsd : 1.0;
+    } else if (currency === 'GBP') {
+      eurToSelectedRate = rGbp > 0 ? 1 / rGbp : 1.0;
+    }
+
+    function toSelected(amountEur) {
+      return amountEur * eurToSelectedRate;
+    }
+
+    function toEur(amountSelected) {
+      return amountSelected / eurToSelectedRate;
+    }
+
+    let totalValueEur = 0;
+    let depotValueEur = 0;
+    let foreignCurrencyNominalEur = 0;
+    let fxFeeDeductionEur = 0;
+
+    // 1. Determine values based on mode
+    if (isMcActive) {
+      // Stocks in Auszahlungswährung (EUR)
+      const sEur = parseFloat(mcStocksEur.value) || 0;
+      const sChf = (parseFloat(mcStocksChf.value) || 0) * rChf;
+      const sUsd = (parseFloat(mcStocksUsd.value) || 0) * rUsd;
+      const sGbp = (parseFloat(mcStocksGbp.value) || 0) * rGbp;
+
+      // Cash in Auszahlungswährung (EUR)
+      const cEur = parseFloat(mcCashEur.value) || 0;
+      const cChf = (parseFloat(mcCashChf.value) || 0) * rChf;
+      const cUsd = (parseFloat(mcCashUsd.value) || 0) * rUsd;
+      const cGbp = (parseFloat(mcCashGbp.value) || 0) * rGbp;
+
+      depotValueEur = sEur + sChf + sUsd + sGbp;
+      const totalCashValueEur = cEur + cChf + cUsd + cGbp;
+      totalValueEur = depotValueEur + totalCashValueEur;
+
+      // Write values to main disabled fields in selected currency
+      const totalValueSelected = toSelected(totalValueEur);
+      const depotValueSelected = toSelected(depotValueEur);
+      
+      totalValueInput.value = totalValueSelected.toFixed(2);
+      totalValueRange.value = totalValueSelected;
+      depotValueInput.value = depotValueSelected.toFixed(2);
+      depotValueRange.value = depotValueSelected;
+
+      // Calculate foreign currency assets relative to the selected payout currency (in EUR)
+      let foreignAssetsEur = 0;
+      if (currency !== 'EUR') foreignAssetsEur += sEur + cEur;
+      if (currency !== 'CHF') foreignAssetsEur += sChf + cChf;
+      if (currency !== 'USD') foreignAssetsEur += sUsd + cUsd;
+      if (currency !== 'GBP') foreignAssetsEur += sGbp + cGbp;
+
+      foreignCurrencyNominalEur = foreignAssetsEur / 2;
+
+      // 0.95% FX Fee on B's share if enabled
+      if (mcFxFeeSwitch.checked) {
+        fxFeeDeductionEur = foreignCurrencyNominalEur * 0.0095;
+      }
+    } else {
+      const totalValueSelected = parseFloat(totalValueInput.value) || 0;
+      const depotValueSelected = parseFloat(depotValueInput.value) || 0;
+      totalValueEur = toEur(totalValueSelected);
+      depotValueEur = toEur(depotValueSelected);
+    }
+
+    // Step 3 (Gain) & Step 4 (Allowance) are entered in the selected currency
+    const gainValueSelected = parseFloat(gainValueInput.value) || 0;
+    const allowanceSelected = parseFloat(allowanceInput.value) || 0;
+    
+    const gainValueEur = toEur(gainValueSelected);
+    const allowanceEur = toEur(allowanceSelected);
+    const applyLossOffset = lossOffsetSwitch.checked;
+
+    const cashValueEur = Math.max(0, totalValueEur - depotValueEur);
+
+    // 2. Partner B Nominal Share (50%) in EUR
+    const nominalShareEur = totalValueEur / 2;
+    const depotShareBEur = depotValueEur / 2;
+
+    // 3. Fiktive Selling Fees (0.5% on Yuh ETF/Stock Portfolio) in EUR
+    const feeDeductionEur = depotShareBEur * 0.005;
+
+    // 4. Latent Taxes (Deutschland) in EUR
+    const gainShareBEur = gainValueEur / 2;
+    let taxDeductionEur = 0;
+    let taxableGainBEur = 0;
+
+    if (gainShareBEur > 0) {
+      // Gain: Apply Sparer-Pauschbetrag (allowance)
+      taxableGainBEur = Math.max(0, gainShareBEur - allowanceEur);
+      taxDeductionEur = taxableGainBEur * currentTaxRate;
+    } else if (gainShareBEur < 0 && applyLossOffset) {
+      // Loss: Credit to Partner B (tax benefits for Partner A)
+      taxDeductionEur = gainShareBEur * currentTaxRate; 
+      taxableGainBEur = gainShareBEur;
+    }
+
+    // 5. Final Payout Calculation in EUR
+    const finalPayoutEur = nominalShareEur - feeDeductionEur - fxFeeDeductionEur - taxDeductionEur;
+
+    // Convert everything to the selected currency for display
+    const totalValue = toSelected(totalValueEur);
+    const depotValue = toSelected(depotValueEur);
+    const cashValue = toSelected(cashValueEur);
+    const gainValue = gainValueSelected;
+    const nominalShare = toSelected(nominalShareEur);
+    const depotShareB = toSelected(depotShareBEur);
+    const feeDeduction = toSelected(feeDeductionEur);
+    const foreignCurrencyNominalB = toSelected(foreignCurrencyNominalEur);
+    const fxFeeDeduction = toSelected(fxFeeDeductionEur);
+    const taxDeduction = toSelected(taxDeductionEur);
+    const finalPayout = toSelected(finalPayoutEur);
+    const gainShareB = toSelected(gainShareBEur);
+
+    // 6. UPDATE DYNAMIC UI
+    finalPayoutAmount.innerHTML = `${formatMoney(finalPayout, '')} <span class="currency-label">${currencySelect.value}</span>`;
+    nominalShareDisplay.textContent = formatMoney(nominalShare, currencySymbol);
+    feeDeductionDisplay.textContent = `-${formatMoney(feeDeduction, currencySymbol)}`;
+    
+    // FX Fee UI handling
+    if (isMcActive && fxFeeDeduction > 0) {
+      fxFeeBreakdownItem.style.display = 'flex';
+      fxFeeDeductionDisplay.textContent = `-${formatMoney(fxFeeDeduction, currencySymbol)}`;
+    } else {
+      fxFeeBreakdownItem.style.display = 'none';
+    }
+
+    // Steuer-Label Update
+    const ratePercent = (currentTaxRate * 100).toFixed(2);
+    taxRateDisplay.textContent = `${ratePercent}%`;
+    
+    if (taxDeduction >= 0) {
+      taxDeductionDisplay.textContent = `-${formatMoney(taxDeduction, currencySymbol)}`;
+      taxDeductionDisplay.classList.remove('value-positive');
+      taxDeductionDisplay.classList.add('value-negative');
+      taxDeductionDisplay.style.color = 'var(--danger)';
+    } else {
+      taxDeductionDisplay.textContent = `+${formatMoney(Math.abs(taxDeduction), currencySymbol)}`;
+      taxDeductionDisplay.classList.remove('value-negative');
+      taxDeductionDisplay.classList.add('value-positive');
+      taxDeductionDisplay.style.color = 'var(--success)';
+    }
+    
+    finalPayoutDisplay.textContent = formatMoney(finalPayout, currencySymbol);
+
+    // 7. UPDATE DYNAMIC SVG DONUT CHART (Combine FX fee and Selling fee for visual simplicity)
+    const totalFees = feeDeduction + fxFeeDeduction;
+    const totalDeductions = totalFees + (taxDeduction > 0 ? taxDeduction : 0);
+    
+    const payoutPercent = Math.max(0, Math.min(100, ((nominalShare - totalDeductions) / nominalShare) * 100));
+    const feePercent = Math.max(0, Math.min(100, (totalFees / nominalShare) * 100));
+    const taxPercent = taxDeduction > 0 ? Math.max(0, Math.min(100, (taxDeduction / nominalShare) * 100)) : 0;
+
+    segmentFinal.setAttribute('stroke-dasharray', `${payoutPercent} ${100 - payoutPercent}`);
+    segmentFinal.setAttribute('stroke-dashoffset', '0');
+
+    segmentFee.setAttribute('stroke-dasharray', `${feePercent} ${100 - feePercent}`);
+    segmentFee.setAttribute('stroke-dashoffset', `-${payoutPercent}`);
+
+    segmentTax.setAttribute('stroke-dasharray', `${taxPercent} ${100 - taxPercent}`);
+    segmentTax.setAttribute('stroke-dashoffset', `-${payoutPercent + feePercent}`);
+
+    // 8. UPDATE REPORT PRINT DATA
+    rptTotalValue.textContent = formatMoney(totalValue, currencySelect.value);
+    rptDepotValue.textContent = formatMoney(depotValue, currencySelect.value);
+    rptCashValue.textContent = formatMoney(cashValue, currencySelect.value);
+    rptGainsValue.textContent = formatMoney(gainValue, currencySelect.value);
+
+    rptNominalShare.textContent = formatMoney(nominalShare, currencySelect.value);
+    rptFeeBasis.textContent = formatMoney(depotShareB, currencySelect.value);
+    rptFeeDeduction.textContent = `-${formatMoney(feeDeduction, currencySelect.value)}`;
+
+    // FX Fee in Report
+    if (isMcActive && fxFeeDeduction > 0) {
+      rptFxFeeRow.style.display = 'table-row';
+      rptFxBasis.textContent = formatMoney(foreignCurrencyNominalB, currencySelect.value);
+      rptFxDeduction.textContent = `-${formatMoney(fxFeeDeduction, currencySelect.value)}`;
+    } else {
+      rptFxFeeRow.style.display = 'none';
+    }
+
+    // Steuer im Report
+    rptResidence.textContent = 'Deutschland (DE)';
+    rptTaxRate.textContent = ratePercent;
+    rptTaxBasis.textContent = formatMoney(gainShareB, currencySelect.value);
+    
+    if (taxDeduction >= 0) {
+      rptTaxDeduction.textContent = `-${formatMoney(taxDeduction, currencySelect.value)}`;
+      rptTaxDeduction.style.color = '#f97316';
+    } else {
+      rptTaxDeduction.textContent = `+${formatMoney(Math.abs(taxDeduction), currencySelect.value)}`;
+      rptTaxDeduction.style.color = '#10b981';
+    }
+
+    rptFinalPayout.textContent = formatMoney(finalPayout, currencySelect.value);
+    rptFinalPayoutText.textContent = formatMoney(finalPayout, currencySelect.value);
+  }
+
+  // --- WIZARD AND MODE SELECTION LOGIC ---
+  let currentStep = 1;
+  let currentMode = 'wizard'; // 'wizard' or 'expert'
+
+  const calculatorForm = document.getElementById('calculator-form');
+  const modeWizardBtn = document.getElementById('mode-wizard');
+  const modeExpertBtn = document.getElementById('mode-expert');
+  const btnPrev = document.getElementById('btn-wizard-prev');
+  const btnNext = document.getElementById('btn-wizard-next');
+  const btnAdjustValues = document.getElementById('btn-adjust-values');
+  const progressDots = document.querySelectorAll('.progress-dot');
+  const wizardSteps = document.querySelectorAll('.wizard-step');
+  const mainGrid = document.querySelector('.main-grid');
+
+  // Helper: map current 13 steps to the 5 progress dots
+  function getDotForStep(stepNum) {
+    if (stepNum === 1 || stepNum === 2) return 1;
+    if (stepNum === 3 || stepNum === 4 || stepNum === 5) return 2;
+    if (stepNum === 6 || stepNum === 7 || stepNum === 8 || stepNum === 9 || stepNum === 10) return 3;
+    if (stepNum === 11) return 4;
+    if (stepNum === 12 || stepNum === 13) return 5;
+    return 1;
+  }
+
+  // Helper: map a progress dot (1-5) to its first step
+  function getFirstStepOfDot(dotNum) {
+    if (dotNum === 1) return 1;
+    if (dotNum === 2) return 3;
+    if (dotNum === 3) return multiCurrActive.checked ? 6 : 9;
+    if (dotNum === 4) return 11;
+    if (dotNum === 5) return 12;
+    return 1;
+  }
+
+  // Show a specific step in the wizard
+  function showStep(stepNum) {
+    if (currentMode !== 'wizard') return;
+    
+    // Clamp step range
+    if (stepNum < 1) stepNum = 1;
+    if (stepNum > 13) stepNum = 13;
+    
+    currentStep = stepNum;
+    
+    // Update active class on steps
+    wizardSteps.forEach(step => {
+      const stepIdx = parseInt(step.getAttribute('data-step'));
+      if (stepIdx === currentStep) {
+        step.classList.add('active');
+      } else {
+        step.classList.remove('active');
+      }
+    });
+
+    // Update progress dots based on active dot (1 to 5)
+    const activeDot = getDotForStep(currentStep);
+    progressDots.forEach(dot => {
+      const dotStep = parseInt(dot.getAttribute('data-step'));
+      if (dotStep === activeDot) {
+        dot.classList.add('active');
+        dot.classList.remove('completed');
+      } else if (dotStep < activeDot) {
+        dot.classList.add('completed');
+        dot.classList.remove('active');
+      } else {
+        dot.classList.remove('active', 'completed');
+      }
+    });
+
+    // Toggle back button visibility
+    if (currentStep === 1) {
+      btnPrev.style.display = 'none';
+    } else {
+      btnPrev.style.display = 'block';
+    }
+
+    // Toggle next button text & visual cues
+    if (currentStep === 13) {
+      btnNext.innerHTML = 'Ergebnis ansehen ➔';
+      btnNext.style.background = 'var(--success)';
+      btnNext.style.color = '#ffffff';
+      btnNext.style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.4)';
+    } else {
+      btnNext.innerHTML = 'Weiter ➔';
+      btnNext.style.background = 'var(--accent)';
+      btnNext.style.color = 'var(--text-dark)';
+      btnNext.style.boxShadow = 'var(--shadow-neon)';
+    }
+
+    // Smooth scroll back to top of the glass panel for senior ergonomics
+    const glassPanel = calculatorForm.closest('.glass-panel');
+    if (glassPanel) {
+      glassPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // Switch between Wizard & Expert modes
+  function switchMode(mode) {
+    currentMode = mode;
+    if (mode === 'wizard') {
+      if (mainGrid) {
+        mainGrid.classList.add('wizard-layout');
+        mainGrid.classList.remove('show-results');
+      }
+      calculatorForm.classList.remove('expert-mode');
+      calculatorForm.classList.add('wizard-mode');
+      modeWizardBtn.classList.add('active');
+      modeExpertBtn.classList.remove('active');
+      showStep(currentStep);
+    } else {
+      if (mainGrid) {
+        mainGrid.classList.remove('wizard-layout');
+        mainGrid.classList.remove('show-results');
+      }
+      calculatorForm.classList.remove('wizard-mode');
+      calculatorForm.classList.add('expert-mode');
+      modeWizardBtn.classList.remove('active');
+      modeExpertBtn.classList.add('active');
+      
+      // Clear validation errors on switching to expert mode so they aren't stuck
+      clearAllValidationErrors();
+    }
+  }
+
+  // Synchronize Choice Card active/selected visual appearance
+  function syncChoiceCards() {
+    if (!choiceMultiYes || !choiceMultiNo) return;
+    if (multiCurrActive.checked) {
+      choiceMultiYes.classList.add('selected');
+      choiceMultiNo.classList.remove('selected');
+    } else {
+      choiceMultiNo.classList.add('selected');
+      choiceMultiYes.classList.remove('selected');
+    }
+  }
+
+  // Bind click events on the senior-friendly large Choice Cards
+  if (choiceMultiYes && choiceMultiNo) {
+    choiceMultiYes.addEventListener('click', () => {
+      multiCurrActive.checked = true;
+      multiCurrActive.dispatchEvent(new Event('change'));
+      
+      // Senior-friendly auto-advance with micro-animation delay (300ms)
+      setTimeout(() => {
+        if (currentMode === 'wizard' && currentStep === 5) {
+          showStep(6);
+        }
+      }, 300);
+    });
+
+    choiceMultiNo.addEventListener('click', () => {
+      multiCurrActive.checked = false;
+      multiCurrActive.dispatchEvent(new Event('change'));
+      
+      // Senior-friendly auto-advance with micro-animation delay (300ms)
+      setTimeout(() => {
+        if (currentMode === 'wizard' && currentStep === 5) {
+          showStep(9);
+        }
+      }, 300);
+    });
+  }
+
+  // Premium Inline Validation Helpers for Senior Readability
+  function showValidationError(inputEl, message) {
+    let errorEl = inputEl.parentNode.parentNode.querySelector('.validation-error');
+    if (!errorEl) {
+      errorEl = document.createElement('div');
+      errorEl.className = 'validation-error';
+      errorEl.style.color = '#ef4444';
+      errorEl.style.fontSize = '0.95rem';
+      errorEl.style.fontWeight = '600';
+      errorEl.style.marginTop = '0.4rem';
+      errorEl.style.display = 'flex';
+      errorEl.style.alignItems = 'center';
+      errorEl.style.gap = '0.35rem';
+      errorEl.innerHTML = `⚠️ <span>${message}</span>`;
+      
+      // Append below the element's parent container
+      inputEl.parentNode.parentNode.appendChild(errorEl);
+    } else {
+      errorEl.querySelector('span').textContent = message;
+    }
+    inputEl.style.borderColor = '#ef4444';
+    inputEl.focus();
+  }
+
+  // Clear all validation styles and error message containers
+  function clearAllValidationErrors() {
+    document.querySelectorAll('.validation-error').forEach(el => el.remove());
+    document.querySelectorAll('input, select').forEach(el => {
+      el.style.borderColor = '';
+    });
+  }
+
+  // Validate inputs for a single step before proceeding
+  function validateStep(stepNum) {
+    clearAllValidationErrors();
+    
+    if (stepNum === 1) {
+      const pA = partnerAName.value.trim();
+      if (!pA) {
+        showValidationError(partnerAName, 'Bitte gib den Namen von Partner A (Depotübernehmer) ein.');
+        return false;
+      }
+    }
+    
+    if (stepNum === 2) {
+      const pA = partnerAName.value.trim();
+      const pB = partnerBName.value.trim();
+      if (!pB) {
+        showValidationError(partnerBName, 'Bitte gib den Namen von Partner B (Barauszahlung) ein.');
+        return false;
+      }
+      if (pA === pB) {
+        showValidationError(partnerBName, 'Die Namen der beiden Partner müssen unterschiedlich sein.');
+        return false;
+      }
+    }
+
+    if (stepNum === 6) {
+      if (multiCurrActive.checked) {
+        const sEur = parseFloat(mcStocksEur.value);
+        const sChf = parseFloat(mcStocksChf.value);
+        const sUsd = parseFloat(mcStocksUsd.value);
+        const sGbp = parseFloat(mcStocksGbp.value);
+
+        if (isNaN(sEur) || sEur < 0) { showValidationError(mcStocksEur, 'Bitte gib einen gültigen Betrag in EUR ein (mindestens 0).'); return false; }
+        if (isNaN(sChf) || sChf < 0) { showValidationError(mcStocksChf, 'Bitte gib einen gültigen Betrag in CHF ein (mindestens 0).'); return false; }
+        if (isNaN(sUsd) || sUsd < 0) { showValidationError(mcStocksUsd, 'Bitte gib einen gültigen Betrag in USD ein (mindestens 0).'); return false; }
+        if (isNaN(sGbp) || sGbp < 0) { showValidationError(mcStocksGbp, 'Bitte gib einen gültigen Betrag in GBP ein (mindestens 0).'); return false; }
+      }
+    }
+
+    if (stepNum === 7) {
+      if (multiCurrActive.checked) {
+        const cEur = parseFloat(mcCashEur.value);
+        const cChf = parseFloat(mcCashChf.value);
+        const cUsd = parseFloat(mcCashUsd.value);
+        const cGbp = parseFloat(mcCashGbp.value);
+
+        if (isNaN(cEur) || cEur < 0) { showValidationError(mcCashEur, 'Bitte gib ein gültiges Bargeld in EUR ein (mindestens 0).'); return false; }
+        if (isNaN(cChf) || cChf < 0) { showValidationError(mcCashChf, 'Bitte gib ein gültiges Bargeld in CHF ein (mindestens 0).'); return false; }
+        if (isNaN(cUsd) || cUsd < 0) { showValidationError(mcCashUsd, 'Bitte gib ein gültiges Bargeld in USD ein (mindestens 0).'); return false; }
+        if (isNaN(cGbp) || cGbp < 0) { showValidationError(mcCashGbp, 'Bitte gib ein gültiges Bargeld in GBP ein (mindestens 0).'); return false; }
+      }
+    }
+
+    if (stepNum === 8) {
+      if (multiCurrActive.checked) {
+        const rChf = parseFloat(mcRateChf.value);
+        const rUsd = parseFloat(mcRateUsd.value);
+        const rGbp = parseFloat(mcRateGbp.value);
+
+        if (isNaN(rChf) || rChf <= 0) { showValidationError(mcRateChf, 'Bitte gib einen gültigen Wechselkurs für CHF ein (> 0).'); return false; }
+        if (isNaN(rUsd) || rUsd <= 0) { showValidationError(mcRateUsd, 'Bitte gib einen gültigen Wechselkurs für USD ein (> 0).'); return false; }
+        if (isNaN(rGbp) || rGbp <= 0) { showValidationError(mcRateGbp, 'Bitte gib einen gültigen Wechselkurs für GBP ein (> 0).'); return false; }
+      }
+    }
+
+    if (stepNum === 9) {
+      if (!multiCurrActive.checked) {
+        const total = parseFloat(totalValueInput.value);
+        if (isNaN(total) || total < 0) {
+          showValidationError(totalValueInput, 'Bitte gib einen gültigen Gesamtwert des Kontos ein (mindestens 0).');
+          return false;
+        }
+      }
+    }
+
+    if (stepNum === 10) {
+      if (!multiCurrActive.checked) {
+        const total = parseFloat(totalValueInput.value) || 0;
+        const depot = parseFloat(depotValueInput.value);
+        if (isNaN(depot) || depot < 0) {
+          showValidationError(depotValueInput, 'Bitte gib einen gültigen Wert der Wertpapiere ein (mindestens 0).');
+          return false;
+        }
+        if (depot > total) {
+          showValidationError(depotValueInput, 'Der Wertpapierwert darf den Gesamtwert des Kontos nicht übersteigen.');
+          return false;
+        }
+      }
+    }
+
+    if (stepNum === 11) {
+      const gain = parseFloat(gainValueInput.value);
+      if (isNaN(gain)) {
+        showValidationError(gainValueInput, 'Bitte gib einen gültigen Kursgewinn ein (kann auch 0 oder negativ sein).');
+        return false;
+      }
+    }
+
+    if (stepNum === 12) {
+      const allowance = parseFloat(allowanceInput.value);
+      if (isNaN(allowance) || allowance < 0) {
+        showValidationError(allowanceInput, 'Bitte gib einen gültigen Steuerfreibetrag ein (mindestens 0).');
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  // Navigation Button Click Listeners
+  btnNext.addEventListener('click', () => {
+    if (currentMode === 'wizard') {
+      if (validateStep(currentStep)) {
+        if (currentStep < 13) {
+          let nextStep = currentStep + 1;
+          // Branching logic at step 5
+          if (currentStep === 5) {
+            if (multiCurrActive.checked) {
+              nextStep = 6;
+            } else {
+              nextStep = 9;
+            }
+          } else if (currentStep === 8) {
+            nextStep = 11;
+          }
+          showStep(nextStep);
+        } else {
+          // Finished step 13: Transition to results
+          if (mainGrid) {
+            mainGrid.classList.add('show-results');
+          }
+          
+          // Recalculate to ensure everything is fresh
+          calculate();
+          
+          // Scroll smoothly to results
+          const resultsPanel = document.getElementById('results-panel');
+          if (resultsPanel) {
+            resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            
+            // Subtle, premium color glow pulse to confirm results to the user
+            const resultCard = document.querySelector('.result-card');
+            if (resultCard) {
+              resultCard.style.transform = 'scale(1.02)';
+              resultCard.style.boxShadow = '0 0 35px rgba(255, 222, 0, 0.6)';
+              setTimeout(() => {
+                resultCard.style.transform = '';
+                resultCard.style.boxShadow = '';
+              }, 800);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  btnPrev.addEventListener('click', () => {
+    if (currentMode === 'wizard' && currentStep > 1) {
+      let prevStep = currentStep - 1;
+      // Branching logic backwards
+      if (currentStep === 6) {
+        prevStep = 5;
+      } else if (currentStep === 9) {
+        prevStep = 5;
+      } else if (currentStep === 11) {
+        if (multiCurrActive.checked) {
+          prevStep = 8;
+        } else {
+          prevStep = 10;
+        }
+      }
+      showStep(prevStep);
+    }
+  });
+
+  // Return loop from Results Panel back to Step 13
+  if (btnAdjustValues) {
+    btnAdjustValues.addEventListener('click', () => {
+      if (currentMode === 'wizard') {
+        if (mainGrid) {
+          mainGrid.classList.remove('show-results');
+        }
+        showStep(13);
+      }
+    });
+  }
+
+  // Mode Selection Button Click Listeners
+  modeWizardBtn.addEventListener('click', () => switchMode('wizard'));
+  modeExpertBtn.addEventListener('click', () => switchMode('expert'));
+
+  // Progress Bar Dot Click Listeners
+  progressDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      if (currentMode !== 'wizard') return;
+      const targetDot = parseInt(dot.getAttribute('data-step'));
+      const targetStep = getFirstStepOfDot(targetDot);
+      
+      if (targetStep < currentStep) {
+        showStep(targetStep);
+      } else if (targetStep > currentStep) {
+        // Sequentially validate steps to the target step
+        let isValid = true;
+        let s = currentStep;
+        while (s < targetStep) {
+          if (!validateStep(s)) {
+            isValid = false;
+            showStep(s);
+            break;
+          }
+          // Increment step based on branching logic
+          if (s === 5) {
+            s = multiCurrActive.checked ? 6 : 9;
+          } else if (s === 8) {
+            s = 11;
+          } else {
+            s++;
+          }
+        }
+        if (isValid) {
+          showStep(targetStep);
+        }
+      }
+    });
+    // Add premium hover pointer
+    dot.style.cursor = 'pointer';
+  });
+
+  // REPORT MODAL EVENTS
+  openReportBtn.addEventListener('click', () => {
+    rptDate.textContent = formatDate(stichtagDate.value);
+    rptPartnerA.textContent = partnerAName.value.trim() || 'Partner A';
+    rptPartnerB.textContent = partnerBName.value.trim() || 'Partner B';
+    rptSignA.textContent = partnerAName.value.trim() || 'Partner A';
+    rptSignB.textContent = partnerBName.value.trim() || 'Partner B';
+
+    reportModal.classList.add('open');
+    document.body.style.overflow = 'hidden'; 
+  });
+
+  closeReportBtn.addEventListener('click', () => {
+    reportModal.classList.remove('open');
+    document.body.style.overflow = 'auto'; 
+  });
+
+  reportModal.addEventListener('click', (e) => {
+    if (e.target === reportModal) {
+      reportModal.classList.remove('open');
+      document.body.style.overflow = 'auto';
+    }
+  });
+
+  stichtagDate.addEventListener('change', () => {
+    rptDate.textContent = formatDate(stichtagDate.value);
+  });
+
+  printNowBtn.addEventListener('click', () => {
+    window.print();
+  });
+
+  // INITIAL RUN
+  syncChoiceCards();
+  calculate();
+  switchMode('wizard');
+});
+
+
+</script>
+</body>
+</html>
