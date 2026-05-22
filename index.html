@@ -13,6 +13,7 @@
 
   <!-- CSS Stylesheet -->
   <style>
+/* --- BUNDLED style.css --- */
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 /* MODERN CSS DESIGN SYSTEM (YUH BRANDING, GLASSMORPHISM & SENIOR READABILITY) */
@@ -1113,6 +1114,107 @@ footer.app-footer a:hover {
   box-shadow: 0 0 15px rgba(255, 222, 0, 0.15);
 }
 
+/* Yuh CSV Import Dropzone */
+.yuh-csv-dropzone {
+  background: rgba(255, 222, 0, 0.02);
+  border: 2px dashed rgba(255, 222, 0, 0.25);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.yuh-csv-dropzone:hover {
+  background: rgba(255, 222, 0, 0.05);
+  border-color: var(--accent);
+  box-shadow: 0 0 15px rgba(255, 222, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.yuh-csv-dropzone.dragover {
+  background: rgba(255, 222, 0, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 25px rgba(255, 222, 0, 0.3);
+  transform: scale(1.02);
+}
+
+.yuh-csv-zone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.yuh-csv-icon {
+  font-size: 2.2rem;
+  filter: drop-shadow(0 0 8px rgba(255, 222, 0, 0.3));
+  transition: transform 0.2s ease;
+}
+
+.yuh-csv-dropzone:hover .yuh-csv-icon {
+  transform: scale(1.15) rotate(-3deg);
+}
+
+.yuh-csv-text-main {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.yuh-csv-text-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  max-width: 90%;
+  line-height: 1.4;
+}
+
+.yuh-csv-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-radius: var(--radius-md);
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--success);
+  margin-top: 0.5rem;
+}
+
+.yuh-csv-status.error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--danger);
+}
+
+/* Animations for highlighted inputs when auto-filled */
+@keyframes highlight-glow {
+  0% {
+    box-shadow: 0 0 0 0px rgba(255, 222, 0, 0.8);
+    border-color: var(--accent) !important;
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(255, 222, 0, 0.5);
+    border-color: var(--accent) !important;
+  }
+  100% {
+    box-shadow: 0 0 0 0px rgba(255, 222, 0, 0);
+    border-color: var(--border-glass);
+  }
+}
+
+.input-highlight {
+  animation: highlight-glow 1.5s ease-out 2;
+}
+
+
 </style>
   
   <style>
@@ -1239,6 +1341,20 @@ footer.app-footer a:hover {
         <div class="mode-selector">
           <button type="button" id="mode-wizard" class="mode-btn active">Schritt-für-Schritt</button>
           <button type="button" id="mode-expert" class="mode-btn">Experten-Modus</button>
+        </div>
+
+        <!-- Blitz-Ausfüllen mit Yuh-CSV-Export (Drag & Drop) -->
+        <div id="yuh-csv-zone" class="yuh-csv-dropzone" aria-label="Yuh-CSV-Datei per Drag & Drop hochladen">
+          <input type="file" id="yuh-csv-file" accept=".csv" style="display: none;">
+          <div class="yuh-csv-zone-content" id="yuh-csv-content-default">
+            <span class="yuh-csv-icon">⚡</span>
+            <div class="yuh-csv-text-main">Blitz-Ausfüllen mit Yuh-CSV</div>
+            <div class="yuh-csv-text-sub">Zieh deine Yuh-Depotübersicht oder deinen Kontoauszug hierher oder klicke zum Auswählen</div>
+          </div>
+          <div id="yuh-csv-status" class="yuh-csv-status" style="display: none;">
+            <span id="yuh-csv-status-icon">✅</span>
+            <span id="yuh-csv-status-text">Erfolgreich eingelesen!</span>
+          </div>
         </div>
 
         <form id="calculator-form" class="wizard-mode" onsubmit="event.preventDefault();">
@@ -1886,6 +2002,7 @@ footer.app-footer a:hover {
 
   <!-- JS Logic -->
   <script>
+/* --- BUNDLED script.js --- */
 // YUH DEPOT SPLIT CALCULATOR - CONTROLLER LOGIC (OPTIMIZED FOR MULTI-CURRENCY & GERMANY)
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -2827,6 +2944,454 @@ document.addEventListener('DOMContentLoaded', () => {
   printNowBtn.addEventListener('click', () => {
     window.print();
   });
+
+  // --- YUH CSV DRAG & DROP / FILE IMPORT MODULE ---
+  const yuhCsvZone = document.getElementById('yuh-csv-zone');
+  const yuhCsvFile = document.getElementById('yuh-csv-file');
+  const yuhCsvStatus = document.getElementById('yuh-csv-status');
+  const yuhCsvStatusIcon = document.getElementById('yuh-csv-status-icon');
+  const yuhCsvStatusText = document.getElementById('yuh-csv-status-text');
+
+  // Trigger file selection when clicking the dropzone
+  if (yuhCsvZone && yuhCsvFile) {
+    yuhCsvZone.addEventListener('click', () => {
+      yuhCsvFile.click();
+    });
+
+    // Drag over effects
+    ['dragenter', 'dragover'].forEach(eventName => {
+      yuhCsvZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        yuhCsvZone.classList.add('dragover');
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      yuhCsvZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        yuhCsvZone.classList.remove('dragover');
+      }, false);
+    });
+
+    // Handle dropped files
+    yuhCsvZone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      if (files.length > 0) {
+        handleCsvFile(files[0]);
+      }
+    });
+
+    // Handle selected file via input
+    yuhCsvFile.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (files.length > 0) {
+        handleCsvFile(files[0]);
+      }
+    });
+  }
+
+  // Highlight inputs with a pulse animation
+  function highlightInputs(elements) {
+    elements.forEach(el => {
+      if (!el) return;
+      el.classList.remove('input-highlight');
+      // trigger reflow
+      void el.offsetWidth;
+      el.classList.add('input-highlight');
+      // remove class after animation finishes
+      setTimeout(() => {
+        el.classList.remove('input-highlight');
+      }, 3000);
+    });
+  }
+
+  // Parse Yuh CSV and populate inputs
+  function handleCsvFile(file) {
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      showImportStatus(false, 'Hoppla, das ist keine .csv-Datei! Bitte wähle eine originale Exportdatei von Yuh.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const text = e.target.result;
+        const result = parseYuhCSV(text);
+        
+        if (!result) {
+          showImportStatus(false, 'Die Datei konnte nicht gelesen werden. Ist es ein korrekter Yuh-Export?');
+          return;
+        }
+
+        const highlightedElements = [];
+
+        // Type-based user guidance & population
+        if (result.fileType === 'account_statement') {
+          // Account Statement: We only got cash balances
+          if (result.isMultiCurrency) {
+            multiCurrActive.checked = true;
+            multiCurrActive.dispatchEvent(new Event('change'));
+            
+            // Populate cash elements
+            if (result.cashBreakdown.EUR > 0) { mcCashEur.value = result.cashBreakdown.EUR.toFixed(2); highlightedElements.push(mcCashEur); }
+            if (result.cashBreakdown.CHF > 0) { mcCashChf.value = result.cashBreakdown.CHF.toFixed(2); highlightedElements.push(mcCashChf); }
+            if (result.cashBreakdown.USD > 0) { mcCashUsd.value = result.cashBreakdown.USD.toFixed(2); highlightedElements.push(mcCashUsd); }
+            if (result.cashBreakdown.GBP > 0) { mcCashGbp.value = result.cashBreakdown.GBP.toFixed(2); highlightedElements.push(mcCashGbp); }
+            
+            showImportStatus(true, `Kontoauszug eingelesen! Bargeldbestände wurden importiert. Bitte tragt eure Wertpapiere manuell ein.`);
+          } else {
+            multiCurrActive.checked = false;
+            multiCurrActive.dispatchEvent(new Event('change'));
+            
+            // In single currency, cash is totalValue - depotValue.
+            // Let's set total value to the cash balance, and reset depot value to 0, since it's just cash.
+            totalValueInput.value = result.cash.toFixed(2);
+            totalValueRange.value = result.cash;
+            depotValueInput.value = '0.00';
+            depotValueRange.value = 0;
+            
+            highlightedElements.push(totalValueInput);
+            highlightedElements.push(depotValueInput);
+            
+            showImportStatus(true, `Kontoauszug eingelesen: Gesamtwert auf ${formatMoney(result.cash, currencySymbol)} gesetzt (reines Bargeld). Bitte tragt eure Wertpapiere manuell ein.`);
+          }
+        } else if (result.fileType === 'portfolio') {
+          // Portfolio / Depotübersicht: We got securities, gains, and possibly cash
+          if (result.isMultiCurrency) {
+            multiCurrActive.checked = true;
+            multiCurrActive.dispatchEvent(new Event('change'));
+            
+            // Populate stocks elements
+            mcStocksEur.value = (result.stocksBreakdown.EUR || 0).toFixed(2); highlightedElements.push(mcStocksEur);
+            mcStocksChf.value = (result.stocksBreakdown.CHF || 0).toFixed(2); highlightedElements.push(mcStocksChf);
+            mcStocksUsd.value = (result.stocksBreakdown.USD || 0).toFixed(2); highlightedElements.push(mcStocksUsd);
+            mcStocksGbp.value = (result.stocksBreakdown.GBP || 0).toFixed(2); highlightedElements.push(mcStocksGbp);
+            
+            // Populate cash elements if present in CSV
+            mcCashEur.value = (result.cashBreakdown.EUR || 0).toFixed(2); highlightedElements.push(mcCashEur);
+            mcCashChf.value = (result.cashBreakdown.CHF || 0).toFixed(2); highlightedElements.push(mcCashChf);
+            mcCashUsd.value = (result.cashBreakdown.USD || 0).toFixed(2); highlightedElements.push(mcCashUsd);
+            mcCashGbp.value = (result.cashBreakdown.GBP || 0).toFixed(2); highlightedElements.push(mcCashGbp);
+            
+            // Populate gain
+            gainValueInput.value = result.gains.toFixed(2);
+            gainValueRange.value = result.gains;
+            highlightedElements.push(gainValueInput);
+            
+            showImportStatus(true, `Depotübersicht eingelesen! Fremdwährungsbestände und Kursgewinn (${formatMoney(result.gains, currencySymbol)}) wurden erfolgreich importiert.`);
+          } else {
+            multiCurrActive.checked = false;
+            multiCurrActive.dispatchEvent(new Event('change'));
+            
+            // Single currency
+            const calculatedTotal = result.securitiesValue + result.cash;
+            
+            totalValueInput.value = calculatedTotal.toFixed(2);
+            totalValueRange.value = calculatedTotal;
+            depotValueInput.value = result.securitiesValue.toFixed(2);
+            depotValueRange.value = result.securitiesValue;
+            
+            gainValueInput.value = result.gains.toFixed(2);
+            gainValueRange.value = result.gains;
+            
+            highlightedElements.push(totalValueInput);
+            highlightedElements.push(depotValueInput);
+            highlightedElements.push(gainValueInput);
+            
+            showImportStatus(true, `Depotübersicht eingelesen: Gesamtwert ${formatMoney(calculatedTotal, currencySymbol)}, Wertpapierwert ${formatMoney(result.securitiesValue, currencySymbol)}, Kursgewinn ${formatMoney(result.gains, currencySymbol)}!`);
+          }
+        } else {
+          showImportStatus(false, 'Unbekanntes Dateiformat. Bitte lade eine unberührte CSV-Datei aus deiner Yuh-App hoch.');
+          return;
+        }
+
+        // Highlight updated fields to guide senior eyes
+        highlightInputs(highlightedElements);
+        
+        // Auto-update calculations
+        calculate();
+        
+      } catch (err) {
+        console.error(err);
+        showImportStatus(false, 'Fehler beim Parsen der Datei: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Display status message in UI
+  function showImportStatus(isSuccess, message) {
+    if (!yuhCsvStatus || !yuhCsvStatusIcon || !yuhCsvStatusText) return;
+    if (isSuccess) {
+      yuhCsvStatus.className = 'yuh-csv-status';
+      yuhCsvStatusIcon.textContent = '✅';
+      yuhCsvStatusText.innerHTML = `<strong>Erfolg!</strong> ${message}`;
+    } else {
+      yuhCsvStatus.className = 'yuh-csv-status error';
+      yuhCsvStatusIcon.textContent = '⚠️';
+      yuhCsvStatusText.innerHTML = `<strong>Fehler:</strong> ${message}`;
+    }
+    yuhCsvStatus.style.display = 'flex';
+    
+    // Hide status after 10 seconds to declutter UI
+    setTimeout(() => {
+      yuhCsvStatus.style.display = 'none';
+    }, 10000);
+  }
+
+  // CSV parsing core engine
+  function parseYuhCSV(text) {
+    const lines = text.split(/\r?\n/);
+    if (lines.length < 2) return null;
+
+    // Detect delimiter
+    const delimiters = [';', ',', '\t'];
+    let chosenDelimiter = ';';
+    let maxCount = 0;
+    for (const d of delimiters) {
+      let count = 0;
+      for (let i = 0; i < Math.min(5, lines.length); i++) {
+        count += (lines[i].split(d).length - 1);
+      }
+      if (count > maxCount) {
+        maxCount = count;
+        chosenDelimiter = d;
+      }
+    }
+
+    // Helper to parse single row respecting quotes
+    function parseCSVRow(rowText, delimiter) {
+      const result = [];
+      let inQuotes = false;
+      let token = "";
+      for (let i = 0; i < rowText.length; i++) {
+        const char = rowText[i];
+        if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === delimiter && !inQuotes) {
+          result.push(token.trim());
+          token = "";
+        } else {
+          token += char;
+        }
+      }
+      result.push(token.trim());
+      return result;
+    }
+
+    const parsedRows = [];
+    for (const line of lines) {
+      if (line.trim() === '') continue;
+      parsedRows.push(parseCSVRow(line, chosenDelimiter));
+    }
+
+    if (parsedRows.length < 2) return null;
+
+    // Detect header row
+    let headerRowIndex = -1;
+    let headers = [];
+    for (let i = 0; i < Math.min(10, parsedRows.length); i++) {
+      const row = parsedRows[i];
+      const isHeader = row.some(cell => {
+        const c = cell.toLowerCase();
+        return c.includes('isin') || c.includes('symbol') || c.includes('ticker') || 
+               c.includes('bezeichnung') || c.includes('wertpapier') || c.includes('anzahl') || 
+               c.includes('stück') || c.includes('transaction') || c.includes('transaktion') || 
+               c.includes('saldo') || c.includes('balance') || c.includes('beschreibung');
+      });
+      if (isHeader) {
+        headerRowIndex = i;
+        headers = row.map(h => h.toLowerCase().trim());
+        break;
+      }
+    }
+
+    if (headerRowIndex === -1) {
+      headerRowIndex = 0;
+      headers = parsedRows[0].map(h => h.toLowerCase().trim());
+    }
+
+    // Column Mapping
+    let nameCol = -1;
+    let qtyCol = -1;
+    let valueCol = -1;
+    let gainCol = -1;
+    let currencyCol = -1;
+    let dateCol = -1;
+    let amountCol = -1;
+    let balanceCol = -1;
+
+    for (let i = 0; i < headers.length; i++) {
+      const h = headers[i];
+      if (h.includes('isin') || h.includes('symbol') || h.includes('ticker') || h.includes('bezeichnung') || h.includes('wertpapier') || h.includes('titel') || h.includes('asset') || h.includes('description') || h.includes('beschreibung') || h.includes('details')) {
+        if (nameCol === -1) nameCol = i;
+      }
+      if (h.includes('anzahl') || h.includes('stück') || h.includes('shares') || h.includes('qty') || h.includes('quantity') || h.includes('volumen')) {
+        qtyCol = i;
+      }
+      if (h.includes('wert') || h.includes('marktwert') || h.includes('value') || h.includes('market value') || h.includes('betrag') || h.includes('amount')) {
+        if (valueCol === -1) valueCol = i;
+      }
+      if (h.includes('gewinn') || h.includes('verlust') || h.includes('gain') || h.includes('loss') || h.includes('p&l') || h.includes('unrealisiert') || h.includes('unrealized')) {
+        gainCol = i;
+      }
+      if (h.includes('währung') || h.includes('currency') || h.includes('ccy')) {
+        currencyCol = i;
+      }
+      if (h.includes('datum') || h.includes('date')) {
+        dateCol = i;
+      }
+      if (h.includes('betrag') || h.includes('amount')) {
+        amountCol = i;
+      }
+      if (h.includes('saldo') || h.includes('balance')) {
+        balanceCol = i;
+      }
+    }
+
+    const dataRows = parsedRows.slice(headerRowIndex + 1);
+
+    // Number parser
+    function parseNumber(str) {
+      if (!str) return 0;
+      let clean = str.replace(/[€$£CHF\s']/gi, '');
+      if (clean.includes(',') && clean.includes('.')) {
+        if (clean.indexOf('.') < clean.indexOf(',')) {
+          clean = clean.replace(/\./g, '').replace(',', '.');
+        } else {
+          clean = clean.replace(/,/g, '');
+        }
+      } else if (clean.includes(',')) {
+        const parts = clean.split(',');
+        if (parts.length === 2 && parts[1].length <= 2) {
+          clean = clean.replace(',', '.');
+        } else {
+          clean = clean.replace(/,/g, '');
+        }
+      }
+      const val = parseFloat(clean);
+      return isNaN(val) ? 0 : val;
+    }
+
+    // Date parser
+    function parseDateStr(str) {
+      if (!str) return null;
+      let m = str.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+      if (m) return new Date(m[3], m[2] - 1, m[1]);
+      m = str.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return new Date(m[1], m[2] - 1, m[3]);
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    let totalSecuritiesValue = 0;
+    let totalGains = 0;
+    let totalCash = 0;
+    
+    const stocks = { EUR: 0, CHF: 0, USD: 0, GBP: 0 };
+    const cash = { EUR: 0, CHF: 0, USD: 0, GBP: 0 };
+    let isMultiCurrency = false;
+    let fileType = 'unknown';
+
+    // Heuristic: Check if this is an Account Activities Transaction list
+    const isAccountStatement = balanceCol !== -1 && (amountCol !== -1 || nameCol !== -1);
+
+    if (isAccountStatement) {
+      fileType = 'account_statement';
+      const latestBalances = {};
+      
+      for (const row of dataRows) {
+        if (row.length <= Math.max(balanceCol, currencyCol === -1 ? 0 : currencyCol)) continue;
+        
+        const currency = currencyCol !== -1 ? row[currencyCol].toUpperCase().trim() : 'EUR';
+        const balanceVal = parseNumber(row[balanceCol]);
+        const dateStr = dateCol !== -1 ? row[dateCol] : '';
+        
+        if (!latestBalances[currency]) {
+          latestBalances[currency] = { balance: balanceVal, dateStr: dateStr };
+        } else {
+          const currentD = parseDateStr(dateStr);
+          const storedD = parseDateStr(latestBalances[currency].dateStr);
+          if (currentD && storedD) {
+            if (currentD > storedD) {
+              latestBalances[currency] = { balance: balanceVal, dateStr: dateStr };
+            }
+          } else {
+            latestBalances[currency] = { balance: balanceVal, dateStr: dateStr };
+          }
+        }
+      }
+
+      for (const ccy in latestBalances) {
+        const bal = latestBalances[ccy].balance;
+        if (['EUR', 'CHF', 'USD', 'GBP'].includes(ccy)) {
+          cash[ccy] = bal;
+          totalCash += bal;
+        }
+      }
+      
+      const activeCcys = Object.keys(latestBalances).filter(c => ['EUR', 'CHF', 'USD', 'GBP'].includes(c) && latestBalances[c].balance > 0);
+      if (activeCcys.length > 1) {
+        isMultiCurrency = true;
+      }
+    } else {
+      fileType = 'portfolio';
+      
+      for (const row of dataRows) {
+        if (row.length <= Math.max(valueCol === -1 ? 0 : valueCol, nameCol === -1 ? 0 : nameCol)) continue;
+        
+        const name = nameCol !== -1 ? row[nameCol] : '';
+        if (name.toLowerCase().includes('gesamt') || name.toLowerCase().includes('total') || name.toLowerCase().includes('summe') || name.toLowerCase().includes('anzahl')) {
+          continue;
+        }
+        
+        const currency = currencyCol !== -1 ? row[currencyCol].toUpperCase().trim() : 'EUR';
+        const marketVal = valueCol !== -1 ? parseNumber(row[valueCol]) : 0;
+        const gainVal = gainCol !== -1 ? parseNumber(row[gainCol]) : 0;
+
+        const nameLower = name.toLowerCase();
+        const isCashRow = nameLower.includes('cash') || nameLower.includes('bargeld') || nameLower.includes('guthaben') || 
+                          nameLower.includes('konto') || nameLower.includes('balance') || nameLower.includes('current account') ||
+                          (qtyCol !== -1 && (row[qtyCol] === '' || row[qtyCol] === '1') && gainVal === 0);
+
+        if (isCashRow) {
+          if (['EUR', 'CHF', 'USD', 'GBP'].includes(currency)) {
+            cash[currency] += marketVal;
+          } else {
+            cash.EUR += marketVal;
+          }
+          totalCash += marketVal;
+        } else {
+          if (['EUR', 'CHF', 'USD', 'GBP'].includes(currency)) {
+            stocks[currency] += marketVal;
+          } else {
+            stocks.EUR += marketVal;
+          }
+          totalSecuritiesValue += marketVal;
+          totalGains += gainVal;
+        }
+      }
+
+      const activeCcys = Object.keys(stocks).filter(c => stocks[c] > 0).concat(Object.keys(cash).filter(c => cash[c] > 0));
+      const uniqueCcys = [...new Set(activeCcys)];
+      if (uniqueCcys.length > 1) {
+        isMultiCurrency = true;
+      }
+    }
+
+    return {
+      fileType: fileType,
+      isMultiCurrency: isMultiCurrency,
+      securitiesValue: totalSecuritiesValue,
+      gains: totalGains,
+      cash: totalCash,
+      stocksBreakdown: stocks,
+      cashBreakdown: cash
+    };
+  }
 
   // INITIAL RUN
   syncChoiceCards();
